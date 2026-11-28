@@ -20,6 +20,7 @@ public class CanvasArea {
     private static final double ROTATION_ANGLE_LOCK = Math.toRadians(15.0f);
     private static final double MOUSE_SCROLL_ANGLE_STEP = Math.toRadians(5.0f);
     private static final int BACKGROUND_PATTERN_CELL_SIZE = 32;
+    private static final double PIXEL_GRID_ZOOM = 16.0f;
 
     private final Canvas canvas;
 
@@ -185,6 +186,52 @@ public class CanvasArea {
         drawingArea.queueDraw();
     }
 
+    private void drawPixelGrid(Context cr, int width, int height, int gridStep, boolean clip) {
+        Point p1 = cr.deviceToUser(new Point(0, 0));
+        Point p2 = cr.deviceToUser(new Point(width, 0));
+        Point p3 = cr.deviceToUser(new Point(0, height));
+        Point p4 = cr.deviceToUser(new Point(width, height));
+
+        double minX = Math.min(Math.min(p1.x(), p2.x()), Math.min(p3.x(), p4.x()));
+        double minY = Math.min(Math.min(p1.y(), p2.y()), Math.min(p3.y(), p4.y()));
+        double maxX = Math.max(Math.max(p1.x(), p2.x()), Math.max(p3.x(), p4.x()));
+        double maxY = Math.max(Math.max(p1.y(), p2.y()), Math.max(p3.y(), p4.y()));
+
+        if (clip) {
+            minX = Math.max(0, minX);
+            minY = Math.max(0, minY);
+            maxX = Math.min(canvas.getWidth(), maxX);
+            maxY = Math.min(canvas.getHeight(), maxY);
+        }
+
+        int startX = Math.floorDiv((int) Math.floor(minX), gridStep) * gridStep;
+        int startY = Math.floorDiv((int) Math.floor(minY), gridStep) * gridStep;
+        int endX = (int) Math.ceil(maxX);
+        int endY = (int) Math.ceil(maxY);
+
+        if (startX < endX && startY < endY) {
+            double threshold = PIXEL_GRID_ZOOM / gridStep;
+            double alpha = Math.min(0.5f, (canvasZoom - threshold) / (threshold * 2.0f) * 0.5f);
+
+            cr.save();
+            cr.setLineWidth(1.0f / canvasZoom);
+            cr.setOperator(Operator.DIFFERENCE);
+            cr.setSourceRGBA(Colors.GRAY.getRed(), Colors.GRAY.getGreen(), Colors.GRAY.getBlue(), alpha);
+
+            for (int x = startX; x <= endX; x += gridStep) {
+                cr.moveTo(x, startY);
+                cr.lineTo(x, endY);
+            }
+            for (int y = startY; y <= endY; y += gridStep) {
+                cr.moveTo(startX, y);
+                cr.lineTo(endX, y);
+            }
+
+            cr.stroke();
+            cr.restore();
+        }
+    }
+
     private void setDrawingAreaDrawFunction(DrawingArea drawingArea, Context cr, int width, int height) {
         double centerX = width / 2f;
         double centerY = height / 2f;
@@ -213,6 +260,9 @@ public class CanvasArea {
             cr.paint();
             cr.restore();
         }
+
+        int gridStep = 1;
+        if (canvasZoom >= PIXEL_GRID_ZOOM / gridStep) drawPixelGrid(cr, width, height, gridStep, true);
     }
 
     private void onCanvasDragBegin(GestureDrag gestureDrag, double startX, double startY) {
