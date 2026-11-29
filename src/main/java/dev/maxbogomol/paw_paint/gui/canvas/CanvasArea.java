@@ -5,6 +5,7 @@ import dev.maxbogomol.paw_paint.core.color.Color;
 import dev.maxbogomol.paw_paint.core.color.Colors;
 import org.freedesktop.cairo.*;
 import org.freedesktop.cairo.Filter;
+import org.gnome.gdk.Gdk;
 import org.gnome.gdk.ModifierType;
 import org.gnome.gtk.*;
 
@@ -61,9 +62,10 @@ public class CanvasArea {
         drawingArea.setDrawFunc(this::setDrawingAreaDrawFunction);
 
         GestureDrag gestureDrag = new GestureDrag();
-        gestureDrag.setButton(2);
+        gestureDrag.setButton(Gdk.BUTTON_MIDDLE);
+        gestureDrag.setExclusive(true);
         gestureDrag.onDragBegin((startX, startY) -> onCanvasDragBegin(gestureDrag, startX, startY));
-        gestureDrag.onDragUpdate((offsetX, offsetY) -> onCanvasAreaDragUpdate(gestureDrag, offsetX, offsetY));
+        gestureDrag.onDragUpdate((offsetX, offsetY) -> onCanvasDragUpdate(gestureDrag, offsetX, offsetY));
         gestureDrag.onDragEnd((offsetX, offsetY) -> onCanvasDragEnd(gestureDrag, offsetX, offsetY));
 
         EventControllerMotion motionController = new EventControllerMotion();
@@ -282,69 +284,63 @@ public class CanvasArea {
     }
 
     private void onCanvasDragBegin(GestureDrag gestureDrag, double startX, double startY) {
-        int button = gestureDrag.getCurrentButton();
-        if (button == 2) {
-            dragStartX = startX;
-            dragStartY = startY;
-            dragOffsetX = canvasOffsetX;
-            dragOffsetY = canvasOffsetY;
+        dragStartX = startX;
+        dragStartY = startY;
+        dragOffsetX = canvasOffsetX;
+        dragOffsetY = canvasOffsetY;
 
-            Set<ModifierType> modifiers = gestureDrag.getCurrentEventState();
-            if (modifiers.contains(ModifierType.SHIFT_MASK)) {
-                dragRotating = true;
-                dragRotation = canvasRotation;
+        Set<ModifierType> modifiers = gestureDrag.getCurrentEventState();
+        if (modifiers.contains(ModifierType.SHIFT_MASK)) {
+            dragRotating = true;
+            dragRotation = canvasRotation;
 
-                double centerX = drawingArea.getWidth() / 2.0f;
-                double centerY = drawingArea.getHeight() / 2.0f;
+            double centerX = drawingArea.getWidth() / 2.0f;
+            double centerY = drawingArea.getHeight() / 2.0f;
 
-                dragStartAngle = Math.atan2(startY - centerY, startX - centerX);
-            } else {
-                dragRotating = false;
-            }
+            dragStartAngle = Math.atan2(startY - centerY, startX - centerX);
+        } else {
+            dragRotating = false;
         }
     }
 
-    private void onCanvasAreaDragUpdate(GestureDrag gestureDrag, double offsetX, double offsetY) {
-        int button = gestureDrag.getCurrentButton();
-        if (button == 2) {
-            if (dragRotating) {
-                Set<ModifierType> modifiers = gestureDrag.getCurrentEventState();
-                boolean lockRotation = modifiers.contains(ModifierType.CONTROL_MASK);
-                boolean centerPivot = modifiers.contains(ModifierType.ALT_MASK);
+    private void onCanvasDragUpdate(GestureDrag gestureDrag, double offsetX, double offsetY) {
+        if (dragRotating) {
+            Set<ModifierType> modifiers = gestureDrag.getCurrentEventState();
+            boolean lockRotation = modifiers.contains(ModifierType.CONTROL_MASK);
+            boolean centerPivot = modifiers.contains(ModifierType.ALT_MASK);
 
-                double centerX = drawingArea.getWidth() / 2.0f;
-                double centerY = drawingArea.getHeight() / 2.0f;
-                double currentX = dragStartX + offsetX;
-                double currentY = dragStartY + offsetY;
+            double centerX = drawingArea.getWidth() / 2.0f;
+            double centerY = drawingArea.getHeight() / 2.0f;
+            double currentX = dragStartX + offsetX;
+            double currentY = dragStartY + offsetY;
 
-                double currentAngle = Math.atan2(currentY - centerY, currentX - centerX);
-                double newRotation = dragRotation + (currentAngle - dragStartAngle);
-                if (lockRotation) newRotation = Math.round(newRotation / ROTATION_ANGLE_LOCK) * ROTATION_ANGLE_LOCK;
+            double currentAngle = Math.atan2(currentY - centerY, currentX - centerX);
+            double newRotation = dragRotation + (currentAngle - dragStartAngle);
+            if (lockRotation) newRotation = Math.round(newRotation / ROTATION_ANGLE_LOCK) * ROTATION_ANGLE_LOCK;
 
-                double deltaAngle = newRotation - dragRotation;
+            double deltaAngle = newRotation - dragRotation;
 
-                double pivotX = centerPivot ? centerX : dragStartX;
-                double pivotY = centerPivot ? centerY : dragStartY;
-                double canvasCenterX = centerX + dragOffsetX;
-                double canvasCenterY = centerY + dragOffsetY;
-                double relativeX = canvasCenterX - pivotX;
-                double relativeY = canvasCenterY - pivotY;
+            double pivotX = centerPivot ? centerX : dragStartX;
+            double pivotY = centerPivot ? centerY : dragStartY;
+            double canvasCenterX = centerX + dragOffsetX;
+            double canvasCenterY = centerY + dragOffsetY;
+            double relativeX = canvasCenterX - pivotX;
+            double relativeY = canvasCenterY - pivotY;
 
-                double rotatedCenterX = pivotX + (relativeX * Math.cos(deltaAngle) - relativeY * Math.sin(deltaAngle));
-                double rotatedCenterY = pivotY + (relativeX * Math.sin(deltaAngle) + relativeY * Math.cos(deltaAngle));
+            double rotatedCenterX = pivotX + (relativeX * Math.cos(deltaAngle) - relativeY * Math.sin(deltaAngle));
+            double rotatedCenterY = pivotY + (relativeX * Math.sin(deltaAngle) + relativeY * Math.cos(deltaAngle));
 
-                canvasOffsetX = rotatedCenterX - centerX;
-                canvasOffsetY = rotatedCenterY - centerY;
-                clampCanvasOffset();
+            canvasOffsetX = rotatedCenterX - centerX;
+            canvasOffsetY = rotatedCenterY - centerY;
+            clampCanvasOffset();
 
-                canvasRotation = newRotation;
-            } else {
-                canvasOffsetX = dragOffsetX + offsetX;
-                canvasOffsetY = dragOffsetY + offsetY;
-                clampCanvasOffset();
-            }
-            updateDrawingArea();
+            canvasRotation = newRotation;
+        } else {
+            canvasOffsetX = dragOffsetX + offsetX;
+            canvasOffsetY = dragOffsetY + offsetY;
+            clampCanvasOffset();
         }
+        updateDrawingArea();
     }
 
     private void onCanvasDragEnd(GestureDrag gestureDrag, double offsetX, double offsetY) {
