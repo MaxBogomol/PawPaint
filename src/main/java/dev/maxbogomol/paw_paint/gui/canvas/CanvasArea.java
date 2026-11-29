@@ -251,6 +251,8 @@ public class CanvasArea {
         boolean clipBackgroundAndGrid = !tiles && !showAll;
         boolean singleImage = !tiles;
 
+        int tilesStep = 0;
+
         int gridStepX = 1;
         int gridStepY = 1;
 
@@ -281,15 +283,21 @@ public class CanvasArea {
             cr.getSource().setFilter(Filter.NEAREST);
             cr.paint();
         } else {
-            cr.save();
             double clipX = (canvas.getWidth() - MAX_TILES_VISIBLE_SPAN) / 2.0f;
             double clipY = (canvas.getHeight() - MAX_TILES_VISIBLE_SPAN) / 2.0f;
-            cr.rectangle(clipX, clipY, MAX_TILES_VISIBLE_SPAN, MAX_TILES_VISIBLE_SPAN);
-            cr.clip();
-            cr.setSource(imagePattern);
-            cr.getSource().setFilter(Filter.NEAREST);
-            cr.paint();
-            cr.restore();
+
+            for (int y = -tilesStep; y <= tilesStep; y++) {
+                for (int x = -tilesStep; x <= tilesStep; x++) {
+                    cr.save();
+                    cr.translate(x * MAX_TILES_VISIBLE_SPAN, y * MAX_TILES_VISIBLE_SPAN);
+                    cr.rectangle(clipX, clipY, MAX_TILES_VISIBLE_SPAN, MAX_TILES_VISIBLE_SPAN);
+                    cr.clip();
+                    cr.setSource(imagePattern);
+                    cr.getSource().setFilter(Filter.NEAREST);
+                    cr.paint();
+                    cr.restore();
+                }
+            }
         }
 
         if (canvasZoom >= PIXEL_GRID_ZOOM / Math.max(gridStepX, gridStepY)) drawPixelGrid(cr, width, height, gridStepX, gridStepY, clipBackgroundAndGrid);
