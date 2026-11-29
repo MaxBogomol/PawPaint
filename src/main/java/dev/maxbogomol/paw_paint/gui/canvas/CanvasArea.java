@@ -160,7 +160,13 @@ public class CanvasArea {
                     long pixelOffset = (long) y * stride + x * 4L;
                     data.set(ValueLayout.JAVA_INT, pixelOffset, argb);
                 } else {
-                    if (alpha == 0) red = green = blue = alpha = 0;
+                    if (alpha > 0) {
+                        red = red * alpha;
+                        green = green * alpha;
+                        blue = blue * alpha;
+                    } else {
+                        red = green = blue = alpha = 0;
+                    }
 
                     long pixelOffset = (long) y * stride + x * 16L;
                     data.set(ValueLayout.JAVA_FLOAT, pixelOffset, red);
