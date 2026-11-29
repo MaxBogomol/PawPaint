@@ -20,9 +20,11 @@ public class CanvasArea {
     private static final double ZOOM_CLAMP_OFFSET = 128.0f;
     private static final double ROTATION_ANGLE_LOCK = Math.toRadians(15.0f);
     private static final double MOUSE_SCROLL_ANGLE_STEP = Math.toRadians(5.0f);
+
     private static final int BACKGROUND_PATTERN_CELL_SIZE = 32;
     private static final double PIXEL_GRID_ZOOM = 16.0f;
     private static final double BOLD_PIXEL_GRID_FACTOR = 5f;
+    private static final double MAX_TILES_VISIBLE_SPAN = Math.pow(2, 15);
 
     private final Canvas canvas;
 
@@ -244,10 +246,12 @@ public class CanvasArea {
     }
 
     private void setDrawingAreaDrawFunction(DrawingArea drawingArea, Context cr, int width, int height) {
+        double maxVisibleSpan = Math.hypot(width, height) / canvasZoom;
+
         boolean tiles = false;
         boolean showAll = false;
         boolean clipBackgroundAndGrid = !tiles && !showAll;
-        boolean singleImage = !tiles;
+        boolean singleImage = !tiles || (maxVisibleSpan >= MAX_TILES_VISIBLE_SPAN);
 
         int gridStepX = 1;
         int gridStepY = 1;
