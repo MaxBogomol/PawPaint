@@ -21,6 +21,7 @@ public class CanvasArea {
     private static final double MOUSE_SCROLL_ANGLE_STEP = Math.toRadians(5.0f);
     private static final int BACKGROUND_PATTERN_CELL_SIZE = 32;
     private static final double PIXEL_GRID_ZOOM = 16.0f;
+    private static final double BOLD_PIXEL_GRID_FACTOR = 5f;
 
     private final Canvas canvas;
 
@@ -187,6 +188,8 @@ public class CanvasArea {
     }
 
     private void drawPixelGrid(Context cr, int width, int height, int gridStepX, int gridStepY, boolean clip) {
+        boolean bold = false;
+
         Point p1 = cr.deviceToUser(new Point(0, 0));
         Point p2 = cr.deviceToUser(new Point(width, 0));
         Point p3 = cr.deviceToUser(new Point(0, height));
@@ -214,7 +217,7 @@ public class CanvasArea {
             double alpha = Math.min(0.5f, (canvasZoom - threshold) / (threshold * 2.0f) * 0.5f);
 
             cr.save();
-            cr.setLineWidth(1.0f / canvasZoom);
+            cr.setLineWidth(1.0f / canvasZoom * (bold ? BOLD_PIXEL_GRID_FACTOR : 1.0f));
             cr.setOperator(Operator.DIFFERENCE);
             cr.setSourceRGBA(Colors.GRAY.getRed(), Colors.GRAY.getGreen(), Colors.GRAY.getBlue(), alpha);
 
@@ -233,23 +236,37 @@ public class CanvasArea {
     }
 
     private void setDrawingAreaDrawFunction(DrawingArea drawingArea, Context cr, int width, int height) {
-        double centerX = width / 2f;
-        double centerY = height / 2f;
+        boolean tiles = false;
+        boolean showAll = false;
+        boolean clipBackgroundAndGrid = !tiles && !showAll;
+        boolean singleImage = !tiles;
+
+        int gridStepX = 1;
+        int gridStepY = 1;
+
+        boolean flipHorizontal = false;
+        boolean flipVertical = false;
+
+        double centerX = width / 2.0f;
+        double centerY = height / 2.0f;
 
         cr.translate(centerX + canvasOffsetX, centerY + canvasOffsetY);
         cr.rotate(canvasRotation);
         cr.scale(canvasZoom, canvasZoom);
-        cr.translate(-canvas.getWidth() / 2f, -canvas.getHeight() / 2f);
+        cr.scale(flipHorizontal ? -1.0f : 1.0f, flipVertical ? -1.0f : 1.0f);
+        cr.translate(-canvas.getWidth() / 2.0f, -canvas.getHeight() / 2.0f);
 
         cr.save();
-        cr.rectangle(0, 0, canvas.getWidth(), canvas.getHeight());
-        cr.clip();
+        if (clipBackgroundAndGrid) {
+            cr.rectangle(0, 0, canvas.getWidth(), canvas.getHeight());
+            cr.clip();
+        }
         cr.identityMatrix();
         cr.setSource(backgroundPattern);
         cr.paint();
         cr.restore();
 
-        if (true) {
+        if (singleImage) {
             cr.setSource(imageSurface, 0, 0);
             cr.getSource().setFilter(Filter.NEAREST);
             cr.paint();
@@ -261,8 +278,7 @@ public class CanvasArea {
             cr.restore();
         }
 
-        int gridStep = 1;
-        if (canvasZoom >= PIXEL_GRID_ZOOM / gridStep) drawPixelGrid(cr, width, height, gridStep, gridStep, true);
+        if (canvasZoom >= PIXEL_GRID_ZOOM / Math.max(gridStepX, gridStepY)) drawPixelGrid(cr, width, height, gridStepX, gridStepY, clipBackgroundAndGrid);
     }
 
     private void onCanvasDragBegin(GestureDrag gestureDrag, double startX, double startY) {
