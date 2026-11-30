@@ -8,6 +8,7 @@ import org.freedesktop.cairo.Filter;
 import org.gnome.gdk.Gdk;
 import org.gnome.gdk.ModifierType;
 import org.gnome.gtk.*;
+import org.javagi.base.Out;
 
 import java.io.IOException;
 import java.lang.foreign.MemorySegment;
@@ -15,16 +16,17 @@ import java.lang.foreign.ValueLayout;
 import java.util.Set;
 
 public class CanvasArea {
+    private static final int IMAGE_TILE_SIZE = (int) Math.pow(2, 15);
+    private static final int BACKGROUND_PATTERN_CELL_SIZE = 32;
+    private static final double PIXEL_GRID_ZOOM = 16.0f;
+    private static final double BOLD_PIXEL_GRID_FACTOR = 5f;
+
     private static final double MIN_ZOOM = 0.01f;
     private static final double MAX_ZOOM = 256.0f;
     private static final double ZOOM_CLAMP_OFFSET = 128.0f;
     private static final double ROTATION_ANGLE_LOCK = Math.toRadians(15.0f);
     private static final double MOUSE_SCROLL_ANGLE_STEP = Math.toRadians(5.0f);
-
-    private static final int IMAGE_TILE_SIZE = (int) Math.pow(2, 15);
-    private static final int BACKGROUND_PATTERN_CELL_SIZE = 32;
-    private static final double PIXEL_GRID_ZOOM = 16.0f;
-    private static final double BOLD_PIXEL_GRID_FACTOR = 5f;
+    private static final double TOUCH_ROTATION_SNAP_THRESHOLD = Math.toRadians(1.0f);
 
     private final Canvas canvas;
 
@@ -45,13 +47,22 @@ public class CanvasArea {
 
     private double mouseX = 0;
     private double mouseY = 0;
+
     private double dragStartX = 0;
     private double dragStartY = 0;
     private double dragOffsetX = 0;
     private double dragOffsetY = 0;
     private double dragStartAngle = 0;
     private double dragRotation = 0;
-    private boolean dragRotating = false;
+    private boolean isDragRotating = false;
+
+    private double touchCenterX = 0;
+    private double touchCenterY = 0;
+    private double touchOffsetX = 0;
+    private double touchOffsetY = 0;
+    private double touchZoom = 0;
+    private double touchRotation = 0;
+    private boolean isTouchMoving = false;
 
     public CanvasArea(Canvas canvas) {
         this.canvas = canvas;
@@ -76,9 +87,23 @@ public class CanvasArea {
         EventControllerScroll scrollController = new EventControllerScroll(EventControllerScrollFlags.VERTICAL);
         scrollController.onScroll((dx, dy) -> onCanvasScroll(scrollController, dx, dy));
 
+        GestureZoom gestureZoom = new GestureZoom();
+        gestureZoom.onBegin(sequence -> onCanvasTouchBegin(gestureZoom));
+        gestureZoom.onEnd(sequence -> onCanvasTouchEnd(gestureZoom));
+        gestureZoom.onScaleChanged(scale -> onCanvasTouchUpdate(gestureZoom, scale, 0.0f, true));
+
+        GestureRotate gestureRotate = new GestureRotate();
+        gestureRotate.onBegin(sequence -> onCanvasTouchBegin(gestureRotate));
+        gestureRotate.onEnd(sequence -> onCanvasTouchEnd(gestureZoom));
+        gestureRotate.onAngleChanged((angle, angleDelta) -> onCanvasTouchUpdate(gestureRotate, 1.0f, angleDelta, false));
+
+        gestureZoom.group(gestureRotate);
+
         drawingArea.addController(gestureDrag);
         drawingArea.addController(motionController);
         drawingArea.addController(scrollController);
+        drawingArea.addController(gestureZoom);
+        drawingArea.addController(gestureRotate);
 
         mainWidgetBox = new Box(Orientation.VERTICAL, 0);
         mainWidgetBox.append(drawingArea);
@@ -188,6 +213,14 @@ public class CanvasArea {
 
         canvasOffsetX = Math.clamp(canvasOffsetX, -maxOffsetX, maxOffsetX);
         canvasOffsetY = Math.clamp(canvasOffsetY, -maxOffsetY, maxOffsetY);
+    }
+
+    private double canvasRotationSnap(double angle, double threshold) {
+        double nearestLock = Math.round(angle / ROTATION_ANGLE_LOCK) * ROTATION_ANGLE_LOCK;
+        if (Math.abs(angle - nearestLock) <= threshold) {
+            return nearestLock;
+        }
+        return angle;
     }
 
     private void updateDrawingArea() {
@@ -307,7 +340,7 @@ public class CanvasArea {
 
         Set<ModifierType> modifiers = gestureDrag.getCurrentEventState();
         if (modifiers.contains(ModifierType.SHIFT_MASK)) {
-            dragRotating = true;
+            isDragRotating = true;
             dragRotation = canvasRotation;
 
             double centerX = drawingArea.getWidth() / 2.0f;
@@ -315,12 +348,12 @@ public class CanvasArea {
 
             dragStartAngle = Math.atan2(startY - centerY, startX - centerX);
         } else {
-            dragRotating = false;
+            isDragRotating = false;
         }
     }
 
     private void onCanvasDragUpdate(GestureDrag gestureDrag, double offsetX, double offsetY) {
-        if (dragRotating) {
+        if (isDragRotating) {
             Set<ModifierType> modifiers = gestureDrag.getCurrentEventState();
             boolean lockRotation = modifiers.contains(ModifierType.CONTROL_MASK);
             boolean centerPivot = modifiers.contains(ModifierType.ALT_MASK);
@@ -360,7 +393,7 @@ public class CanvasArea {
     }
 
     private void onCanvasDragEnd(GestureDrag gestureDrag, double offsetX, double offsetY) {
-        dragRotating = false;
+        isDragRotating = false;
     }
 
     private void onCanvasMotion(EventControllerMotion motionController, double x, double y) {
@@ -370,7 +403,7 @@ public class CanvasArea {
 
     private boolean onCanvasScroll(EventControllerScroll scrollController, double dx, double dy) {
         Set<ModifierType> modifiers = scrollController.getCurrentEventState();
-        if (!dragRotating && !modifiers.contains(ModifierType.BUTTON2_MASK)) {
+        if (!isDragRotating && !modifiers.contains(ModifierType.BUTTON2_MASK)) {
             double centerX = drawingArea.getWidth() / 2.0f;
             double centerY = drawingArea.getHeight() / 2.0f;
 
@@ -417,5 +450,55 @@ public class CanvasArea {
             }
         }
         return true;
+    }
+
+    private void onCanvasTouchBegin(Gesture gesture) {
+        if (!isTouchMoving) {
+            Out<Double> bx = new Out<>();
+            Out<Double> by = new Out<>();
+            gesture.getBoundingBoxCenter(bx, by);
+            touchCenterX = bx.get();
+            touchCenterY = by.get();
+            touchOffsetX = canvasOffsetX;
+            touchOffsetY = canvasOffsetY;
+            touchZoom = canvasZoom;
+            touchRotation = canvasRotation;
+            isTouchMoving = true;
+        }
+    }
+
+    private void onCanvasTouchUpdate(Gesture gesture, double scale, double angleDelta, boolean isZoom) {
+        double centerX = drawingArea.getWidth() / 2.0f;
+        double centerY = drawingArea.getHeight() / 2.0f;
+
+        Out<Double> bx = new Out<>();
+        Out<Double> by = new Out<>();
+        gesture.getBoundingBoxCenter(bx, by);
+        double touchX = bx.get();
+        double touchY = by.get();
+
+        if (isZoom) {
+            canvasZoom = Math.clamp(touchZoom * scale, MIN_ZOOM, MAX_ZOOM);
+        } else {
+            canvasRotation = touchRotation + angleDelta;
+            canvasRotation = canvasRotationSnap(canvasRotation, TOUCH_ROTATION_SNAP_THRESHOLD);
+        }
+
+        double newScale = canvasZoom / touchZoom;
+        double newAngle = canvasRotation - touchRotation;
+        double relativeX = centerX + touchOffsetX - touchCenterX;
+        double relativeY = centerY + touchOffsetY - touchCenterY;
+        double newRelativeX = (relativeX * Math.cos(newAngle) - relativeY * Math.sin(newAngle)) * newScale;
+        double newRelativeY = (relativeX * Math.sin(newAngle) + relativeY * Math.cos(newAngle)) * newScale;
+
+        canvasOffsetX = touchX + newRelativeX - centerX;
+        canvasOffsetY = touchY + newRelativeY - centerY;
+
+        clampCanvasOffset();
+        updateDrawingArea();
+    }
+
+    private void onCanvasTouchEnd(Gesture gesture) {
+        isTouchMoving = false;
     }
 }
