@@ -448,7 +448,7 @@ public class CanvasArea {
 
     private boolean onCanvasScroll(EventControllerScroll scrollController, double dx, double dy) {
         Set<ModifierType> modifiers = scrollController.getCurrentEventState();
-        if (!isDragRotating) {
+        if (!isDragRotating && !modifiers.contains(ModifierType.BUTTON2_MASK)) {
             double centerX = drawingArea.getWidth() / 2.0f;
             double centerY = drawingArea.getHeight() / 2.0f;
 
