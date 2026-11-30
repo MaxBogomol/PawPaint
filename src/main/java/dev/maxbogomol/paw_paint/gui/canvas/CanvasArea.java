@@ -45,9 +45,8 @@ public class CanvasArea {
     private double canvasZoom = 1f;
     private double canvasRotation = 0;
 
-    private double mouseX = 0;
-    private double mouseY = 0;
-
+    private double dragX = 0;
+    private double dragY = 0;
     private double dragStartX = 0;
     private double dragStartY = 0;
     private double dragOffsetX = 0;
@@ -56,8 +55,10 @@ public class CanvasArea {
     private double dragRotation = 0;
     private boolean isDragRotating = false;
 
-    private double touchCenterX = 0;
-    private double touchCenterY = 0;
+    private double touchX = 0;
+    private double touchY = 0;
+    private double touchStartX = 0;
+    private double touchStartY = 0;
     private double touchOffsetX = 0;
     private double touchOffsetY = 0;
     private double touchZoom = 0;
@@ -283,6 +284,49 @@ public class CanvasArea {
         }
     }
 
+    private void drawDragAnchorPoints(Context cr, double centerX, double centerY) {
+        cr.save();
+        cr.identityMatrix();
+
+        cr.setLineWidth(2f);
+        cr.setOperator(Operator.DIFFERENCE);
+
+        cr.setSourceRGBA(Colors.GRAY.getRed(), Colors.GRAY.getGreen(), Colors.GRAY.getBlue(), 0.5f);
+        cr.arc(centerX, centerY, 8f, 0, Math.PI * 2f);
+        cr.fillPreserve();
+        cr.stroke();
+
+        cr.setSourceRGBA(Colors.LIGHT_GRAY.getRed(), Colors.LIGHT_GRAY.getGreen(), Colors.LIGHT_GRAY.getBlue(), 0.5f);
+        cr.arc(dragStartX, dragStartY, 4f, 0, Math.PI * 2f);
+        cr.fillPreserve();
+        cr.stroke();
+
+        cr.setSourceRGBA(Colors.LIGHT_GRAY.getRed(), Colors.LIGHT_GRAY.getGreen(), Colors.LIGHT_GRAY.getBlue(), 0.5f);
+        cr.arc(dragX, dragY, 4f, 0, Math.PI * 2f);
+        cr.stroke();
+
+        cr.restore();
+    }
+
+    private void drawTouchAnchorPoints(Context cr) {
+        cr.save();
+        cr.identityMatrix();
+
+        cr.setLineWidth(2f);
+        cr.setOperator(Operator.DIFFERENCE);
+
+        cr.setSourceRGBA(Colors.LIGHT_GRAY.getRed(), Colors.LIGHT_GRAY.getGreen(), Colors.LIGHT_GRAY.getBlue(), 0.5f);
+        cr.arc(touchStartX, touchStartY, 4f, 0, Math.PI * 2f);
+        cr.fillPreserve();
+        cr.stroke();
+
+        cr.setSourceRGBA(Colors.LIGHT_GRAY.getRed(), Colors.LIGHT_GRAY.getGreen(), Colors.LIGHT_GRAY.getBlue(), 0.5f);
+        cr.arc(touchX, touchY, 4f, 0, Math.PI * 2f);
+        cr.stroke();
+
+        cr.restore();
+    }
+
     private void setDrawingAreaDrawFunction(DrawingArea drawingArea, Context cr, int width, int height) {
         boolean showAll = false;
         boolean flipHorizontal = false;
@@ -330,6 +374,9 @@ public class CanvasArea {
         if (grid && canvasZoom >= PIXEL_GRID_ZOOM / Math.max(gridStepX, gridStepY)) {
             drawPixelGrid(cr, width, height, gridStepX, gridStepY, tileStepX, tileStepY, !showAll);
         }
+
+        if (isDragRotating) drawDragAnchorPoints(cr, centerX, centerY);
+        if (isTouchMoving) drawTouchAnchorPoints(cr);
     }
 
     private void onCanvasDragBegin(GestureDrag gestureDrag, double startX, double startY) {
@@ -350,6 +397,7 @@ public class CanvasArea {
         } else {
             isDragRotating = false;
         }
+        updateDrawingArea();
     }
 
     private void onCanvasDragUpdate(GestureDrag gestureDrag, double offsetX, double offsetY) {
@@ -394,11 +442,12 @@ public class CanvasArea {
 
     private void onCanvasDragEnd(GestureDrag gestureDrag, double offsetX, double offsetY) {
         isDragRotating = false;
+        updateDrawingArea();
     }
 
     private void onCanvasMotion(EventControllerMotion motionController, double x, double y) {
-        mouseX = x;
-        mouseY = y;
+        dragX = x;
+        dragY = y;
     }
 
     private boolean onCanvasScroll(EventControllerScroll scrollController, double dx, double dy) {
@@ -414,8 +463,8 @@ public class CanvasArea {
 
                 double deltaAngle = (lockRotation ? ROTATION_ANGLE_LOCK : MOUSE_SCROLL_ANGLE_STEP) * dy;
 
-                double pivotX = centerPivot ? centerX : mouseX;
-                double pivotY = centerPivot ? centerY : mouseY;
+                double pivotX = centerPivot ? centerX : dragX;
+                double pivotY = centerPivot ? centerY : dragY;
                 double relativeX = pivotX - (centerX + canvasOffsetX);
                 double relativeY = pivotY - (centerY + canvasOffsetY);
 
@@ -434,8 +483,8 @@ public class CanvasArea {
                 if (newZoom != canvasZoom) {
                     double scaleRatio = newZoom / canvasZoom;
 
-                    double pivotX = centerPivot ? centerX : mouseX;
-                    double pivotY = centerPivot ? centerY : mouseY;
+                    double pivotX = centerPivot ? centerX : dragX;
+                    double pivotY = centerPivot ? centerY : dragY;
                     double relativeX = pivotX - (centerX + canvasOffsetX);
                     double relativeY = pivotY - (centerY + canvasOffsetY);
 
@@ -457,8 +506,8 @@ public class CanvasArea {
             Out<Double> bx = new Out<>();
             Out<Double> by = new Out<>();
             gesture.getBoundingBoxCenter(bx, by);
-            touchCenterX = bx.get();
-            touchCenterY = by.get();
+            touchStartX = bx.get();
+            touchStartY = by.get();
             touchOffsetX = canvasOffsetX;
             touchOffsetY = canvasOffsetY;
             touchZoom = canvasZoom;
@@ -474,8 +523,8 @@ public class CanvasArea {
         Out<Double> bx = new Out<>();
         Out<Double> by = new Out<>();
         gesture.getBoundingBoxCenter(bx, by);
-        double touchX = bx.get();
-        double touchY = by.get();
+        touchX = bx.get();
+        touchY = by.get();
 
         if (isZoom) {
             canvasZoom = Math.clamp(touchZoom * scale, MIN_ZOOM, MAX_ZOOM);
@@ -486,8 +535,8 @@ public class CanvasArea {
 
         double newScale = canvasZoom / touchZoom;
         double newAngle = canvasRotation - touchRotation;
-        double relativeX = centerX + touchOffsetX - touchCenterX;
-        double relativeY = centerY + touchOffsetY - touchCenterY;
+        double relativeX = centerX + touchOffsetX - touchStartX;
+        double relativeY = centerY + touchOffsetY - touchStartY;
         double newRelativeX = (relativeX * Math.cos(newAngle) - relativeY * Math.sin(newAngle)) * newScale;
         double newRelativeY = (relativeX * Math.sin(newAngle) + relativeY * Math.cos(newAngle)) * newScale;
 
