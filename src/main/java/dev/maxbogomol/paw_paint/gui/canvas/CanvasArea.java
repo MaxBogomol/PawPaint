@@ -298,12 +298,12 @@ public class CanvasArea {
         cr.stroke();
 
         cr.setSourceRGBA(Colors.LIGHT_GRAY.getRed(), Colors.LIGHT_GRAY.getGreen(), Colors.LIGHT_GRAY.getBlue(), 0.5f);
-        cr.arc(dragStartX, dragStartY, 4f, 0, Math.PI * 2f);
+        cr.arc(dragStartX, dragStartY, 6f, 0, Math.PI * 2f);
         cr.fillPreserve();
         cr.stroke();
 
         cr.setSourceRGBA(Colors.LIGHT_GRAY.getRed(), Colors.LIGHT_GRAY.getGreen(), Colors.LIGHT_GRAY.getBlue(), 0.5f);
-        cr.arc(dragX, dragY, 4f, 0, Math.PI * 2f);
+        cr.arc(dragX, dragY, 6f, 0, Math.PI * 2f);
         cr.stroke();
 
         cr.restore();
@@ -317,12 +317,12 @@ public class CanvasArea {
         cr.setOperator(Operator.DIFFERENCE);
 
         cr.setSourceRGBA(Colors.LIGHT_GRAY.getRed(), Colors.LIGHT_GRAY.getGreen(), Colors.LIGHT_GRAY.getBlue(), 0.5f);
-        cr.arc(touchStartX, touchStartY, 4f, 0, Math.PI * 2f);
+        cr.arc(touchStartX, touchStartY, 6f, 0, Math.PI * 2f);
         cr.fillPreserve();
         cr.stroke();
 
         cr.setSourceRGBA(Colors.LIGHT_GRAY.getRed(), Colors.LIGHT_GRAY.getGreen(), Colors.LIGHT_GRAY.getBlue(), 0.5f);
-        cr.arc(touchX, touchY, 4f, 0, Math.PI * 2f);
+        cr.arc(touchX, touchY, 6f, 0, Math.PI * 2f);
         cr.stroke();
 
         cr.restore();
