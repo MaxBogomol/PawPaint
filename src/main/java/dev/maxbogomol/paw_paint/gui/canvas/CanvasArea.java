@@ -53,6 +53,7 @@ public class CanvasArea {
     private double dragOffsetY = 0;
     private double dragStartAngle = 0;
     private double dragRotation = 0;
+    private boolean isDragMoving = false;
     private boolean isDragRotating = false;
 
     private double touchX = 0;
@@ -397,6 +398,8 @@ public class CanvasArea {
     }
 
     private void onCanvasDragUpdate(GestureDrag gestureDrag, double offsetX, double offsetY) {
+        isDragMoving = false;
+
         if (isDragRotating) {
             Set<ModifierType> modifiers = gestureDrag.getCurrentEventState();
             boolean lockRotation = modifiers.contains(ModifierType.CONTROL_MASK);
@@ -432,11 +435,13 @@ public class CanvasArea {
             canvasOffsetX = dragOffsetX + offsetX;
             canvasOffsetY = dragOffsetY + offsetY;
             clampCanvasOffset();
+            isDragMoving = true;
         }
         updateDrawingArea();
     }
 
     private void onCanvasDragEnd(GestureDrag gestureDrag, double offsetX, double offsetY) {
+        isDragMoving = false;
         isDragRotating = false;
         updateDrawingArea();
     }
@@ -448,7 +453,7 @@ public class CanvasArea {
 
     private boolean onCanvasScroll(EventControllerScroll scrollController, double dx, double dy) {
         Set<ModifierType> modifiers = scrollController.getCurrentEventState();
-        if (!isDragRotating && !modifiers.contains(ModifierType.BUTTON2_MASK)) {
+        if (!isDragMoving && !isDragRotating) {
             double centerX = drawingArea.getWidth() / 2.0f;
             double centerY = drawingArea.getHeight() / 2.0f;
 
