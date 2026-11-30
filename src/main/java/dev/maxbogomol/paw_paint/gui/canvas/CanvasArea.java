@@ -387,17 +387,13 @@ public class CanvasArea {
 
         Set<ModifierType> modifiers = gestureDrag.getCurrentEventState();
         if (modifiers.contains(ModifierType.SHIFT_MASK)) {
-            isDragRotating = true;
-            dragRotation = canvasRotation;
-
             double centerX = drawingArea.getWidth() / 2.0f;
             double centerY = drawingArea.getHeight() / 2.0f;
-
             dragStartAngle = Math.atan2(startY - centerY, startX - centerX);
-        } else {
-            isDragRotating = false;
+            dragRotation = canvasRotation;
+            isDragRotating = true;
+            updateDrawingArea();
         }
-        updateDrawingArea();
     }
 
     private void onCanvasDragUpdate(GestureDrag gestureDrag, double offsetX, double offsetY) {
@@ -452,7 +448,7 @@ public class CanvasArea {
 
     private boolean onCanvasScroll(EventControllerScroll scrollController, double dx, double dy) {
         Set<ModifierType> modifiers = scrollController.getCurrentEventState();
-        if (!isDragRotating && !modifiers.contains(ModifierType.BUTTON2_MASK)) {
+        if (!isDragRotating) {
             double centerX = drawingArea.getWidth() / 2.0f;
             double centerY = drawingArea.getHeight() / 2.0f;
 
@@ -474,8 +470,6 @@ public class CanvasArea {
 
                 canvasRotation += deltaAngle;
                 if (lockRotation) canvasRotation = Math.round(canvasRotation / ROTATION_ANGLE_LOCK) * ROTATION_ANGLE_LOCK;
-
-                updateDrawingArea();
             } else {
                 double zoomFactor = Math.pow(1.1f, -dy);
                 double newZoom = Math.clamp(canvasZoom * zoomFactor, MIN_ZOOM, MAX_ZOOM);
@@ -494,9 +488,9 @@ public class CanvasArea {
                     canvasZoom = newZoom;
 
                     clampCanvasOffset();
-                    updateDrawingArea();
                 }
             }
+            updateDrawingArea();
         }
         return true;
     }
@@ -513,6 +507,7 @@ public class CanvasArea {
             touchZoom = canvasZoom;
             touchRotation = canvasRotation;
             isTouchMoving = true;
+            updateDrawingArea();
         }
     }
 
@@ -549,5 +544,6 @@ public class CanvasArea {
 
     private void onCanvasTouchEnd(Gesture gesture) {
         isTouchMoving = false;
+        updateDrawingArea();
     }
 }
