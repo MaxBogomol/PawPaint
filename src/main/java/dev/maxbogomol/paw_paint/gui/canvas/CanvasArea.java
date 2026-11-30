@@ -500,6 +500,8 @@ public class CanvasArea {
             Out<Double> bx = new Out<>();
             Out<Double> by = new Out<>();
             gesture.getBoundingBoxCenter(bx, by);
+            touchX = bx.get();
+            touchY = by.get();
             touchStartX = bx.get();
             touchStartY = by.get();
             touchOffsetX = canvasOffsetX;
