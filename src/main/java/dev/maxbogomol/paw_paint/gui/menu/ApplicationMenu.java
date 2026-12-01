@@ -3,7 +3,6 @@ package dev.maxbogomol.paw_paint.gui.menu;
 import org.gnome.gtk.*;
 
 public class ApplicationMenu {
-
     private final Box headerBarBox;
     private final Box headerTabsBarBox;
     private final Box barBox;

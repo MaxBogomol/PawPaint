@@ -32,6 +32,8 @@ public class PawPaint {
     public static final String COMPATABILITY_VERSION = "0.1";
     private static final int STANDARD_WINDOW_WIDTH = 1024;
     private static final int STANDARD_WINDOW_HEIGHT = 768;
+    private static final int MIN_WINDOW_WIDTH = 256;
+    private static final int MIN_WINDOW_HEIGHT = 192;
 
     public static PawPaint instance;
     private final Application application;
@@ -58,6 +60,7 @@ public class PawPaint {
         applicationWindow = new ApplicationWindow(application);
         applicationWindow.setTitle(APPLICATION_NAME);
         applicationWindow.setDefaultSize(STANDARD_WINDOW_WIDTH, STANDARD_WINDOW_HEIGHT);
+        applicationWindow.setSizeRequest(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT);
 
         titleLabel = new Label(APPLICATION_NAME);
         titleLabel.setEllipsize(EllipsizeMode.END);

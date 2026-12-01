@@ -72,7 +72,7 @@ public class DockWindow {
 
         settingsButton = new MenuButton();
         settingsButton.setIconName("open-menu-symbolic");
-        settingsButton.setTooltipText("Dock windows settings");
+        settingsButton.setTooltipText("Settings");
         settingsButton.addCssClass("flat");
 
         headerBarBox = new CenterBox();
