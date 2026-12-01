@@ -29,7 +29,8 @@ public class ApplicationMenu {
         tabsBarBox.addCssClass("linked");
 
         scrolledTabsBar = new ScrolledWindow();
-        scrolledTabsBar.setPolicy(PolicyType.NEVER, PolicyType.AUTOMATIC);
+        scrolledTabsBar.setPolicy(PolicyType.AUTOMATIC, PolicyType.NEVER);
+        scrolledTabsBar.setHexpand(true);
 
         fileTabButton = createTabButton();
         editTabButton = createTabButton();
@@ -38,7 +39,7 @@ public class ApplicationMenu {
         helpTabButton = createTabButton();
 
         setHeaderMode();
-        setIconTabs();
+        setIconMode();
     }
 
     private Button createTabButton() {
@@ -48,7 +49,7 @@ public class ApplicationMenu {
         return button;
     }
 
-    public void setUnparent() {
+    private void setUnparent() {
         headerTabsBarBox.unparent();
         tabsBarBox.unparent();
         scrolledTabsBar.unparent();
@@ -81,15 +82,7 @@ public class ApplicationMenu {
         tabsBarBox.append(helpTabButton);
     }
 
-    public Box getHeaderBarBox() {
-        return headerBarBox;
-    }
-
-    public Box getBarBox() {
-        return barBox;
-    }
-
-    private void setTextTabs() {
+    public void setTextMode() {
         setTextMode(fileTabButton, "File");
         setTextMode(editTabButton, "Edit");
         setTextMode(viewTabButton, "View");
@@ -97,7 +90,7 @@ public class ApplicationMenu {
         setTextMode(helpTabButton, "Help");
     }
 
-    public void setIconTabs() {
+    public void setIconMode() {
         setIconMode(fileTabButton, "document-open-symbolic", "File");
         setIconMode(editTabButton, "document-edit-symbolic", "Edit");
         setIconMode(viewTabButton, "view-reveal-symbolic", "View");
@@ -115,5 +108,13 @@ public class ApplicationMenu {
         button.setLabel(null);
         button.setIconName(icon);
         button.setTooltipText(tooltip);
+    }
+
+    public Box getHeaderBarBox() {
+        return headerBarBox;
+    }
+
+    public Box getBarBox() {
+        return barBox;
     }
 }

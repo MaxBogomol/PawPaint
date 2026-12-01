@@ -19,6 +19,7 @@ import org.gnome.gio.ApplicationFlags;
 import org.gnome.gio.SimpleAction;
 import org.gnome.glib.Variant;
 import org.gnome.gtk.*;
+import org.gnome.pango.EllipsizeMode;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -38,6 +39,10 @@ public class PawPaint {
     private Label titleLabel;
     private HeaderBar headerBar;
 
+    private Box mainBox;
+    private Box menuHeaderBox;
+    private Box menuBox;
+
     public static BlendContext blendContext = BlendContext.create();
     public static LayerBoundsContext layerBoundsContext = LayerBoundsContext.create();
 
@@ -55,6 +60,7 @@ public class PawPaint {
         applicationWindow.setDefaultSize(STANDARD_WINDOW_WIDTH, STANDARD_WINDOW_HEIGHT);
 
         titleLabel = new Label(APPLICATION_NAME);
+        titleLabel.setEllipsize(EllipsizeMode.END);
         titleLabel.addCssClass("title");
 
         headerBar = new HeaderBar();
@@ -116,14 +122,22 @@ public class PawPaint {
 
         ApplicationMenu applicationMenu = new ApplicationMenu();
 
-        Box mainBox = new Box(Orientation.VERTICAL, 0);
-        Separator mainSeparator = new Separator();
+        mainBox = new Box(Orientation.VERTICAL, 0);
 
-        //mainBox.append(applicationMenu.getBarBox());
-        //mainBox.append(mainSeparator);
+        menuBox = new Box(Orientation.VERTICAL, 0);
+        Separator menuSeparator = new Separator();
+
+        menuBox.append(applicationMenu.getBarBox());
+        menuBox.append(menuSeparator);
+        menuBox.setVisible(false);
+
+        menuHeaderBox = new Box(Orientation.HORIZONTAL, 0);
+        menuHeaderBox.append(applicationMenu.getHeaderBarBox());
+
+        mainBox.append(menuBox);
         mainBox.append(canvasArea.getMainWidgetBox());
 
-        headerBar.packStart(applicationMenu.getHeaderBarBox());
+        headerBar.packStart(menuHeaderBox);
 
         applicationWindow.setChild(mainBox);
         //applicationWindow.addCssClass("pawpaint-transparent-window");
@@ -142,6 +156,16 @@ public class PawPaint {
                     applicationWindow.fullscreen();
                 } else {
                     applicationWindow.unfullscreen();
+                }
+
+                if (isFullscreen) {
+                    menuBox.setVisible(true);
+                    menuHeaderBox.setVisible(false);
+                    applicationMenu.setWindowMode();
+                } else {
+                    menuBox.setVisible(false);
+                    menuHeaderBox.setVisible(true);
+                    applicationMenu.setHeaderMode();
                 }
             }
         });
