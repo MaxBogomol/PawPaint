@@ -19,11 +19,31 @@ public class MainWindowActions {
         fullscreenAction = SimpleAction.stateful("toggle-fullscreen", null, Variant.boolean_(false));
         fullscreenAction.onChangeState(value -> toggleFullscreen(value, applicationWindow));
 
-        SimpleAction centerCanvas = new SimpleAction("center-canvas", null);
-        centerCanvas.onActivate(parameter -> mainWindow.getCanvasArea().centerCanvas());
+        SimpleAction canvasZoomIn = new SimpleAction("canvas-zoom-in", null);
+        canvasZoomIn.onActivate(parameter -> mainWindow.getCanvasArea().zoomIn());
+
+        SimpleAction canvasZoomOut = new SimpleAction("canvas-zoom-out", null);
+        canvasZoomOut.onActivate(parameter -> mainWindow.getCanvasArea().zoomOut());
+
+        SimpleAction canvasZoomReset = new SimpleAction("canvas-zoom-reset", null);
+        canvasZoomReset.onActivate(parameter -> mainWindow.getCanvasArea().resetZoom());
+
+        SimpleAction canvasFitToWindow = new SimpleAction("canvas-fit-to-window", null);
+        canvasFitToWindow.onActivate(parameter -> mainWindow.getCanvasArea().fitCanvasToWindow());
+
+        SimpleAction canvasResetPosition = new SimpleAction("canvas-reset-position", null);
+        canvasResetPosition.onActivate(parameter -> mainWindow.getCanvasArea().resetPosition());
+
+        SimpleAction canvasResetView = new SimpleAction("canvas-reset-view", null);
+        canvasResetView.onActivate(parameter -> mainWindow.getCanvasArea().resetView());
 
         applicationWindow.addAction(fullscreenAction);
-        applicationWindow.addAction(centerCanvas);
+        applicationWindow.addAction(canvasZoomIn);
+        applicationWindow.addAction(canvasZoomOut);
+        applicationWindow.addAction(canvasZoomReset);
+        applicationWindow.addAction(canvasFitToWindow);
+        applicationWindow.addAction(canvasResetPosition);
+        applicationWindow.addAction(canvasResetView);
 
         applicationWindow.onNotify("fullscreened", _ -> {
             boolean isFullscreen = applicationWindow.isFullscreen();

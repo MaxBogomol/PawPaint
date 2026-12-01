@@ -56,7 +56,12 @@ public class MainWindowMenu {
 
         Menu viewMainMenu = new Menu();
         viewMainMenu.append("Fullscreen", "win.toggle-fullscreen");
-        viewMainMenu.append("Center canvas", "win.center-canvas");
+        viewMainMenu.append("Zoom In", "win.canvas-zoom-in");
+        viewMainMenu.append("Zoom Out", "win.canvas-zoom-out");
+        viewMainMenu.append("Zoom Reset", "win.canvas-zoom-reset");
+        viewMainMenu.append("Fit to Window", "win.canvas-fit-to-window");
+        viewMainMenu.append("Center Canvas", "win.canvas-reset-position");
+        viewMainMenu.append("Reset view", "win.canvas-reset-view");
 
         viewPopoverMenu.setMenuModel(viewMainMenu);
         viewTabButton.setPopover(viewPopoverMenu);

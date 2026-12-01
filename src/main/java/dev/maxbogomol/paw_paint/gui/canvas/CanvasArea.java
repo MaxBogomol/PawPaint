@@ -558,9 +558,46 @@ public class CanvasArea {
         updateDrawingArea();
     }
 
+    public void setZoom(double zoom) {
+        canvasZoom = Math.clamp(zoom, MIN_ZOOM, MAX_ZOOM);
+        clampCanvasOffset();
+        updateDrawingArea();
+    }
+
+    public void zoomIn() {
+        setZoom(canvasZoom * 1.25f);
+    }
+
+    public void zoomOut() {
+        setZoom(canvasZoom / 1.25f);
+    }
+
+    public void resetZoom() {
+        setZoom(1.0f);
+    }
+
+    public void fitCanvasToWindow() {
+        double width = drawingArea.getWidth();
+        double height = drawingArea.getHeight();
+        if (width > 0 && height > 0) {
+            double scaleX = width / canvas.getWidth();
+            double scaleY = height / canvas.getHeight();
+            canvasZoom = Math.clamp(Math.min(scaleX, scaleY), MIN_ZOOM, MAX_ZOOM);
+        }
+        resetPosition();
+    }
+
     public void resetPosition() {
         canvasOffsetX = 0.0f;
         canvasOffsetY = 0.0f;
+        updateDrawingArea();
+    }
+
+    public void resetView() {
+        canvasOffsetX = 0.0f;
+        canvasOffsetY = 0.0f;
+        canvasZoom = 1.0f;
+        canvasRotation = 0.0f;
         updateDrawingArea();
     }
 }
