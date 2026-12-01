@@ -557,4 +557,10 @@ public class CanvasArea {
         isTouchMoving = false;
         updateDrawingArea();
     }
+
+    public void resetPosition() {
+        canvasOffsetX = 0.0f;
+        canvasOffsetY = 0.0f;
+        updateDrawingArea();
+    }
 }

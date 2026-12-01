@@ -1,7 +1,7 @@
 package dev.maxbogomol.paw_paint.gui.widget;
 
-import dev.maxbogomol.paw_paint.gui.dock_window.DockWindow;
-import dev.maxbogomol.paw_paint.gui.dock_window.dock_panel.IDockPanel;
+import dev.maxbogomol.paw_paint.gui.window.dock_window.DockWindow;
+import dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel.IDockPanel;
 import org.gnome.glib.Type;
 import org.gnome.gtk.Button;
 import org.javagi.gobject.types.Types;

@@ -1,5 +1,6 @@
 package dev.maxbogomol.paw_paint.gui.menu;
 
+import org.gnome.gio.Menu;
 import org.gnome.gtk.*;
 
 public class MainWindowMenu {
@@ -9,11 +10,11 @@ public class MainWindowMenu {
     private final Box tabsBarBox;
     private final ScrolledWindow scrolledTabsBar;
 
-    private final Button fileTabButton;
-    private final Button editTabButton;
-    private final Button viewTabButton;
-    private final Button windowTabButton;
-    private final Button helpTabButton;
+    private final MenuButton fileTabButton;
+    private final MenuButton editTabButton;
+    private final MenuButton viewTabButton;
+    private final MenuButton windowTabButton;
+    private final MenuButton helpTabButton;
 
     public MainWindowMenu() {
         headerBarBox = new Box(Orientation.HORIZONTAL, 0);
@@ -37,14 +38,28 @@ public class MainWindowMenu {
         windowTabButton = createTabButton();
         helpTabButton = createTabButton();
 
+        createViewMenu();
+
         setIconMode();
     }
 
-    private Button createTabButton() {
-        Button button = new Button();
+    private MenuButton createTabButton() {
+        MenuButton button = new MenuButton();
         button.setHalign(Align.CENTER);
         button.setValign(Align.CENTER);
         return button;
+    }
+
+    private void createViewMenu() {
+        PopoverMenu viewPopoverMenu = new PopoverMenu();
+        viewPopoverMenu.setFlags(PopoverMenuFlags.NESTED);
+
+        Menu viewMainMenu = new Menu();
+        viewMainMenu.append("Fullscreen", "win.toggle-fullscreen");
+        viewMainMenu.append("Center canvas", "win.center-canvas");
+
+        viewPopoverMenu.setMenuModel(viewMainMenu);
+        viewTabButton.setPopover(viewPopoverMenu);
     }
 
     private void setUnparent() {
@@ -97,13 +112,13 @@ public class MainWindowMenu {
         setIconMode(helpTabButton, "help-contents-symbolic", "Help");
     }
 
-    private void setTextMode(Button button, String text) {
+    private void setTextMode(MenuButton button, String text) {
         button.setIconName(null);
         button.setLabel(text);
         button.setTooltipText(text);
     }
 
-    private void setIconMode(Button button, String icon, String tooltip) {
+    private void setIconMode(MenuButton button, String icon, String tooltip) {
         button.setLabel(null);
         button.setIconName(icon);
         button.setTooltipText(tooltip);

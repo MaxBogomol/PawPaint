@@ -1,4 +1,4 @@
-package dev.maxbogomol.paw_paint.gui.dock_window.dock_panel;
+package dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel;
 
 import org.gnome.gtk.*;
 
