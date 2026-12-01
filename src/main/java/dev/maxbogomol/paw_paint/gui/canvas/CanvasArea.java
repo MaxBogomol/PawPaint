@@ -24,6 +24,7 @@ public class CanvasArea {
     private static final double MIN_ZOOM = 0.01f;
     private static final double MAX_ZOOM = 256.0f;
     private static final double MIN_ZOOM_CLAMP_OFFSET = 128.0f;
+    private static final double ZOOM_CLAMP_SCALE = 0.1f;
     private static final double ROTATION_ANGLE_LOCK = Math.toRadians(15.0f);
     private static final double MOUSE_SCROLL_ANGLE_STEP = Math.toRadians(5.0f);
     private static final double TOUCH_ROTATION_SNAP_THRESHOLD = Math.toRadians(1.0f);
@@ -206,8 +207,8 @@ public class CanvasArea {
     }
 
     private void clampCanvasOffset() {
-        double baseMaxOffsetX = Math.max(0.0f, (drawingArea.getWidth() / 2.0f) - Math.min(drawingArea.getWidth() * 0.1f, MIN_ZOOM_CLAMP_OFFSET));
-        double baseMaxOffsetY = Math.max(0.0f, (drawingArea.getHeight() / 2.0f) - Math.min(drawingArea.getHeight() * 0.1f, MIN_ZOOM_CLAMP_OFFSET));
+        double baseMaxOffsetX = Math.max(0.0f, (drawingArea.getWidth() / 2.0f) - Math.min(drawingArea.getWidth() * ZOOM_CLAMP_SCALE, MIN_ZOOM_CLAMP_OFFSET));
+        double baseMaxOffsetY = Math.max(0.0f, (drawingArea.getHeight() / 2.0f) - Math.min(drawingArea.getHeight() * ZOOM_CLAMP_SCALE, MIN_ZOOM_CLAMP_OFFSET));
 
         double zoomScale = canvasZoom / MIN_ZOOM;
         double maxOffsetX = baseMaxOffsetX * zoomScale;

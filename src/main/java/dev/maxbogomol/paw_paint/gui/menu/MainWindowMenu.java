@@ -2,7 +2,7 @@ package dev.maxbogomol.paw_paint.gui.menu;
 
 import org.gnome.gtk.*;
 
-public class ApplicationMenu {
+public class MainWindowMenu {
     private final Box headerBarBox;
     private final Box headerTabsBarBox;
     private final Box barBox;
@@ -15,7 +15,7 @@ public class ApplicationMenu {
     private final Button windowTabButton;
     private final Button helpTabButton;
 
-    public ApplicationMenu() {
+    public MainWindowMenu() {
         headerBarBox = new Box(Orientation.HORIZONTAL, 0);
 
         headerTabsBarBox = new Box(Orientation.HORIZONTAL, 0);
@@ -37,7 +37,6 @@ public class ApplicationMenu {
         windowTabButton = createTabButton();
         helpTabButton = createTabButton();
 
-        setHeaderMode();
         setIconMode();
     }
 
@@ -49,6 +48,7 @@ public class ApplicationMenu {
     }
 
     private void setUnparent() {
+        scrolledTabsBar.setChild(null);
         headerTabsBarBox.unparent();
         tabsBarBox.unparent();
         scrolledTabsBar.unparent();
