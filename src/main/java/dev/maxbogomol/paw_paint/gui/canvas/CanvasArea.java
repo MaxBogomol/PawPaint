@@ -285,17 +285,19 @@ public class CanvasArea {
         }
     }
 
-    private void drawDragAnchorPoints(Context cr, double centerX, double centerY) {
+    private void drawDragAnchorPoints(Context cr, double centerX, double centerY, boolean center) {
         cr.save();
         cr.identityMatrix();
 
         cr.setLineWidth(2f);
         cr.setOperator(Operator.DIFFERENCE);
 
-        cr.setSourceRGBA(Colors.GRAY.getRed(), Colors.GRAY.getGreen(), Colors.GRAY.getBlue(), 0.5f);
-        cr.arc(centerX, centerY, 8f, 0, Math.PI * 2f);
-        cr.fillPreserve();
-        cr.stroke();
+        if (center) {
+            cr.setSourceRGBA(Colors.GRAY.getRed(), Colors.GRAY.getGreen(), Colors.GRAY.getBlue(), 0.5f);
+            cr.arc(centerX, centerY, 8f, 0, Math.PI * 2f);
+            cr.fillPreserve();
+            cr.stroke();
+        }
 
         cr.setSourceRGBA(Colors.LIGHT_GRAY.getRed(), Colors.LIGHT_GRAY.getGreen(), Colors.LIGHT_GRAY.getBlue(), 0.5f);
         cr.arc(dragStartX, dragStartY, 6f, 0, Math.PI * 2f);
@@ -376,7 +378,8 @@ public class CanvasArea {
             drawPixelGrid(cr, width, height, gridStepX, gridStepY, tileStepX, tileStepY, !showAll);
         }
 
-        if (isDragRotating) drawDragAnchorPoints(cr, centerX, centerY);
+        if (isDragMoving) drawDragAnchorPoints(cr, 0, 0, false);
+        if (isDragRotating) drawDragAnchorPoints(cr, centerX, centerY, true);
         if (isTouchMoving) drawTouchAnchorPoints(cr);
     }
 
