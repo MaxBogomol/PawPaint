@@ -13,8 +13,11 @@ import dev.maxbogomol.paw_paint.core.color.format.ColorFormats;
 import dev.maxbogomol.paw_paint.gui.canvas.CanvasArea;
 import dev.maxbogomol.paw_paint.gui.dock_window.DockWindow;
 import dev.maxbogomol.paw_paint.gui.dock_window.dock_panel.LayersDockPanel;
+import dev.maxbogomol.paw_paint.gui.menu.ApplicationMenu;
 import org.gnome.gdk.Display;
 import org.gnome.gio.ApplicationFlags;
+import org.gnome.gio.SimpleAction;
+import org.gnome.glib.Variant;
 import org.gnome.gtk.*;
 
 import java.io.IOException;
@@ -111,13 +114,47 @@ public class PawPaint {
 
         CanvasArea canvasArea = new CanvasArea(canvas);
 
-        applicationWindow.setChild(canvasArea.getMainWidgetBox());
+        ApplicationMenu applicationMenu = new ApplicationMenu();
+
+        Box mainBox = new Box(Orientation.VERTICAL, 0);
+        Separator mainSeparator = new Separator();
+
+        //mainBox.append(applicationMenu.getBarBox());
+        //mainBox.append(mainSeparator);
+        mainBox.append(canvasArea.getMainWidgetBox());
+
+        headerBar.packStart(applicationMenu.getHeaderBarBox());
+
+        applicationWindow.setChild(mainBox);
         //applicationWindow.addCssClass("pawpaint-transparent-window");
 
         DockWindow dockWindow = new DockWindow(applicationWindow);
         LayersDockPanel layersDockPanel = new LayersDockPanel();
         layersDockPanel.setCanvas(canvas);
         dockWindow.addDockPanel(layersDockPanel);
+
+        SimpleAction fullscreenAction = SimpleAction.stateful("toggle-fullscreen", null, Variant.boolean_(false));
+        fullscreenAction.onChangeState(value -> {
+            if (value != null) {
+                boolean isFullscreen = value.getBoolean();
+                fullscreenAction.setState(value);
+                if (isFullscreen) {
+                    applicationWindow.fullscreen();
+                } else {
+                    applicationWindow.unfullscreen();
+                }
+            }
+        });
+        applicationWindow.addAction(fullscreenAction);
+        application.setAccelsForAction("win.toggle-fullscreen", new String[]{"F11"});
+
+        applicationWindow.onNotify("fullscreened", _ -> {
+            boolean isFullscreen = applicationWindow.isFullscreen();
+            Variant state = fullscreenAction.getState();
+            if (state != null && state.getBoolean() != isFullscreen) {
+                fullscreenAction.setState(Variant.boolean_(isFullscreen));
+            }
+        });
     }
 
     private void loadCssStyle() {
@@ -151,5 +188,13 @@ public class PawPaint {
 
     public ApplicationWindow getApplicationWindow() {
         return applicationWindow;
+    }
+
+    public void setTitle(String title) {
+        if (title.isEmpty()) {
+            titleLabel.setText(APPLICATION_NAME);
+        } else {
+            titleLabel.setText(title + " - " + APPLICATION_NAME);
+        }
     }
 }

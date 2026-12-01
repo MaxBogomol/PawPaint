@@ -72,6 +72,7 @@ public class DockWindow {
 
         settingsButton = new MenuButton();
         settingsButton.setIconName("open-menu-symbolic");
+        settingsButton.setTooltipText("Dock windows settings");
         settingsButton.addCssClass("flat");
 
         headerBarBox = new CenterBox();
@@ -205,11 +206,11 @@ public class DockWindow {
     }
 
     private void createSettingMenuActions(PopoverMenu popoverMenu) {
-        SimpleAction actionSettingsPosition = SimpleAction.stateful("settings-position", VariantTypes.STRING, Variant.string("end"));
-        actionSettingsPosition.onActivate(parameter -> {
+        SimpleAction settingsPositionAction = SimpleAction.stateful("settings-position", VariantTypes.STRING, Variant.string("end"));
+        settingsPositionAction.onActivate(parameter -> {
             if (parameter != null) {
                 String value = parameter.getString(null);
-                actionSettingsPosition.setState(Variant.string(value));
+                settingsPositionAction.setState(Variant.string(value));
 
                 switch (value) {
                     case "start": {
@@ -230,11 +231,11 @@ public class DockWindow {
             }
         });
 
-        SimpleAction actionHeaderBarShow = SimpleAction.stateful("header-show", VariantTypes.STRING, Variant.string("hide"));
-        actionHeaderBarShow.onActivate(parameter -> {
+        SimpleAction headerBarShowAction = SimpleAction.stateful("header-show", VariantTypes.STRING, Variant.string("hide"));
+        headerBarShowAction.onActivate(parameter -> {
             if (parameter != null) {
                 String value = parameter.getString(null);
-                actionHeaderBarShow.setState(Variant.string(value));
+                headerBarShowAction.setState(Variant.string(value));
 
                 switch (value) {
                     case "show": {
@@ -245,7 +246,7 @@ public class DockWindow {
                         headerBarShow = false;
                         if (settingsPosition == Align.CENTER) {
                             settingsPosition = Align.END;
-                            actionSettingsPosition.setState(Variant.string("end"));
+                            settingsPositionAction.setState(Variant.string("end"));
                             setupSettingsPosition();
                         }
                         break;
@@ -257,11 +258,11 @@ public class DockWindow {
             }
         });
 
-        SimpleAction actionBarPosition = SimpleAction.stateful("bar-position", VariantTypes.STRING, Variant.string("top"));
-        actionBarPosition.onActivate(parameter -> {
+        SimpleAction barPositionAction = SimpleAction.stateful("bar-position", VariantTypes.STRING, Variant.string("top"));
+        barPositionAction.onActivate(parameter -> {
             if (parameter != null) {
                 String value = parameter.getString(null);
-                actionBarPosition.setState(Variant.string(value));
+                barPositionAction.setState(Variant.string(value));
 
                 switch (value) {
                     case "left": {
@@ -288,11 +289,11 @@ public class DockWindow {
             }
         });
 
-        SimpleAction actionBarAlign = SimpleAction.stateful("bar-align", VariantTypes.STRING, Variant.string("start"));
-        actionBarAlign.onActivate(parameter -> {
+        SimpleAction barAlignAction = SimpleAction.stateful("bar-align", VariantTypes.STRING, Variant.string("start"));
+        barAlignAction.onActivate(parameter -> {
             if (parameter != null) {
                 String value = parameter.getString(null);
-                actionBarAlign.setState(Variant.string(value));
+                barAlignAction.setState(Variant.string(value));
 
                 switch (value) {
                     case "start": {
@@ -313,11 +314,11 @@ public class DockWindow {
             }
         });
 
-        SimpleAction actionDockPanelsAnimation = SimpleAction.stateful("dock-panels-animation", VariantTypes.STRING, Variant.string("left-right"));
-        actionDockPanelsAnimation.onActivate(parameter -> {
+        SimpleAction dockPanelsAnimationAction = SimpleAction.stateful("dock-panels-animation", VariantTypes.STRING, Variant.string("left-right"));
+        dockPanelsAnimationAction.onActivate(parameter -> {
             if (parameter != null) {
                 String value = parameter.getString(null);
-                actionDockPanelsAnimation.setState(Variant.string(value));
+                dockPanelsAnimationAction.setState(Variant.string(value));
 
                 switch (value) {
                     case "none": {
@@ -342,20 +343,20 @@ public class DockWindow {
             }
         });
 
-        SimpleAction actionDockPanelsReverse = new SimpleAction("dock-panels-reverse", null);
-        actionDockPanelsReverse.onActivate(parameter -> {
+        SimpleAction dockPanelsReverseAction = new SimpleAction("dock-panels-reverse", null);
+        dockPanelsReverseAction.onActivate(parameter -> {
             Collections.reverse(dockPanels);
             recreateTabs();
             setActiveDockPanel(dockPanels.getFirst());
         });
 
         SimpleActionGroup customGroup = new SimpleActionGroup();
-        customGroup.addAction(actionSettingsPosition);
-        customGroup.addAction(actionHeaderBarShow);
-        customGroup.addAction(actionBarPosition);
-        customGroup.addAction(actionBarAlign);
-        customGroup.addAction(actionDockPanelsAnimation);
-        customGroup.addAction(actionDockPanelsReverse);
+        customGroup.addAction(settingsPositionAction);
+        customGroup.addAction(headerBarShowAction);
+        customGroup.addAction(barPositionAction);
+        customGroup.addAction(barAlignAction);
+        customGroup.addAction(dockPanelsAnimationAction);
+        customGroup.addAction(dockPanelsReverseAction);
 
         popoverMenu.insertActionGroup("menu", customGroup);
     }
