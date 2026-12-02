@@ -115,7 +115,7 @@ public class MainWindowMenu {
         return headerBarBox;
     }
 
-    public Box getBarBox() {
-        return barBox;
+    public Box getWindowBarBox() {
+        return windowBarBox;
     }
 }

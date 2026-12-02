@@ -580,8 +580,10 @@ public class CanvasArea {
         double width = drawingArea.getWidth();
         double height = drawingArea.getHeight();
         if (width > 0 && height > 0) {
-            double scaleX = width / canvas.getWidth();
-            double scaleY = height / canvas.getHeight();
+            double rotatedWidth = canvas.getWidth() * Math.abs(Math.cos(canvasRotation)) + canvas.getHeight() * Math.abs(Math.sin(canvasRotation));
+            double rotatedHeight = canvas.getWidth() * Math.abs(Math.sin(canvasRotation)) + canvas.getHeight() * Math.abs(Math.cos(canvasRotation));
+            double scaleX = width / rotatedWidth;
+            double scaleY = height / rotatedHeight;
             canvasZoom = Math.clamp(Math.min(scaleX, scaleY), MIN_ZOOM, MAX_ZOOM);
         }
         resetPosition();
@@ -591,7 +593,8 @@ public class CanvasArea {
         double width = drawingArea.getWidth();
         double height = drawingArea.getHeight();
         if (width > 0 && height > 0) {
-            double scaleX = width / canvas.getWidth();
+            double rotatedWidth = canvas.getWidth() * Math.abs(Math.cos(canvasRotation)) + canvas.getHeight() * Math.abs(Math.sin(canvasRotation));
+            double scaleX = width / rotatedWidth;
             canvasZoom = Math.clamp(scaleX, MIN_ZOOM, MAX_ZOOM);
         }
         resetPosition();
@@ -601,7 +604,8 @@ public class CanvasArea {
         double width = drawingArea.getWidth();
         double height = drawingArea.getHeight();
         if (width > 0 && height > 0) {
-            double scaleY = height / canvas.getHeight();
+            double rotatedHeight = canvas.getWidth() * Math.abs(Math.sin(canvasRotation)) + canvas.getHeight() * Math.abs(Math.cos(canvasRotation));
+            double scaleY = height / rotatedHeight;
             canvasZoom = Math.clamp(scaleY, MIN_ZOOM, MAX_ZOOM);
         }
         resetPosition();

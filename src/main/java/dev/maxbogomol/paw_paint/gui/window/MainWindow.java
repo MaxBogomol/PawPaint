@@ -116,7 +116,7 @@ public class MainWindow {
         menuBox = new Box(Orientation.VERTICAL, 0);
         Separator menuSeparator = new Separator();
 
-        menuBox.append(mainWindowMenu.getBarBox());
+        menuBox.append(mainWindowMenu.getWindowBarBox());
         menuBox.append(menuSeparator);
 
         menuHeaderBox = new Box(Orientation.HORIZONTAL, 0);
