@@ -66,7 +66,9 @@ public class MainWindowMenu {
 
         Menu canvasMainMenu = new Menu();
         canvasMainMenu.append("Reset View", "win.canvas-reset-view");
-        canvasMainMenu.append("Center", "win.canvas-reset-position");
+
+        Menu positionMenu = new Menu();
+        positionMenu.append("Reset Position", "win.canvas-reset-position");
 
         Menu zoomMenu = new Menu();
         zoomMenu.append("Reset Zoom", "win.canvas-zoom-reset");
@@ -120,9 +122,52 @@ public class MainWindowMenu {
         flipSimpleMenu.append("Flip Vertical", "win.canvas-flip-vertical");
         flipMenu.appendSection(null, flipSimpleMenu);
 
+        Menu tilesMenu = new Menu();
+        tilesMenu.append("Show Tiles", "win.canvas-show-tiles");
+        Menu tilesFixedMenu = new Menu();
+        tilesFixedMenu.append("1x1", "win.canvas-tiles-set-1x1");
+        tilesFixedMenu.append("3x3", "win.canvas-tiles-set-3x3");
+        tilesFixedMenu.append("5x5", "win.canvas-tiles-set-5x5");
+        tilesFixedMenu.append("7x7", "win.canvas-tiles-set-7x7");
+        tilesFixedMenu.append("9x9", "win.canvas-tiles-set-9x9");
+        tilesMenu.appendSection(null, tilesFixedMenu);
+        Menu tilesHorizontalFixedMenu = new Menu();
+        tilesHorizontalFixedMenu.append("3x1", "win.canvas-tiles-set-3x1");
+        tilesHorizontalFixedMenu.append("5x3", "win.canvas-tiles-set-5x3");
+        tilesHorizontalFixedMenu.append("7x3", "win.canvas-tiles-set-7x3");
+        tilesHorizontalFixedMenu.append("9x3", "win.canvas-tiles-set-9x3");
+        tilesMenu.appendSection(null, tilesHorizontalFixedMenu);
+        Menu tilesVerticalFixedMenu = new Menu();
+        tilesVerticalFixedMenu.append("1x3", "win.canvas-tiles-set-1x3");
+        tilesVerticalFixedMenu.append("3x5", "win.canvas-tiles-set-3x5");
+        tilesVerticalFixedMenu.append("3x7", "win.canvas-tiles-set-3x7");
+        tilesVerticalFixedMenu.append("3x9", "win.canvas-tiles-set-3x9");
+        tilesMenu.appendSection(null, tilesVerticalFixedMenu);
+        Menu tilesSetMenu = new Menu();
+        tilesSetMenu.append("Set Tiles", "win.canvas-tiles-set");
+        tilesMenu.appendSection(null, tilesSetMenu);
+
+        Menu gridMenu = new Menu();
+        gridMenu.append("Show Grid", "win.canvas-show-grid");
+        gridMenu.append("Bold Lines", "win.canvas-grid-bold-lines");
+        Menu gridFixedMenu = new Menu();
+        gridFixedMenu.append("1x1", "win.canvas-grid-set-1x1");
+        gridFixedMenu.append("8x8", "win.canvas-grid-set-8x8");
+        gridFixedMenu.append("16x16", "win.canvas-grid-set-16x16");
+        gridFixedMenu.append("32x32", "win.canvas-grid-set-32x32");
+        gridFixedMenu.append("64x64", "win.canvas-grid-set-64x64");
+        gridFixedMenu.append("128x128", "win.canvas-grid-set-128x128");
+        gridMenu.appendSection(null, gridFixedMenu);
+        Menu gridSetMenu = new Menu();
+        gridSetMenu.append("Set Grid", "win.canvas-grid-set");
+        gridMenu.appendSection(null, gridSetMenu);
+
+        canvasMainMenu.appendSubmenu("Position", positionMenu);
         canvasMainMenu.appendSubmenu("Zoom", zoomMenu);
         canvasMainMenu.appendSubmenu("Rotation", rotationMenu);
         canvasMainMenu.appendSubmenu("Flip", flipMenu);
+        canvasMainMenu.appendSubmenu("Tiles", tilesMenu);
+        canvasMainMenu.appendSubmenu("Grid", gridMenu);
 
         mainMenu.appendSection("Canvas", canvasMainMenu);
 

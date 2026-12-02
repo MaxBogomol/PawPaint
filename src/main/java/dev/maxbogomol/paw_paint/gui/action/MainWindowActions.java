@@ -14,6 +14,11 @@ public class MainWindowActions {
     private SimpleAction canvasFlipHorizontal;
     private SimpleAction canvasFlipVertical;
 
+    private SimpleAction canvasShowTiles;
+
+    private SimpleAction canvasShowGrid;
+    private SimpleAction canvasBoldGridLines;
+
     public void create(MainWindow mainWindow) {
         PawPaint pawPaint = PawPaint.getInstance();
         Application application = pawPaint.getApplication();
@@ -25,7 +30,7 @@ public class MainWindowActions {
 
         //Canvas
         SimpleAction canvasResetView = new SimpleAction("canvas-reset-view", null);
-        canvasResetView.onActivate(parameter -> mainWindow.getCanvasArea().resetView());
+        canvasResetView.onActivate(parameter -> resetView(mainWindow));
 
         SimpleAction canvasResetPosition = new SimpleAction("canvas-reset-position", null);
         canvasResetPosition.onActivate(parameter -> mainWindow.getCanvasArea().resetPosition());
@@ -117,6 +122,74 @@ public class MainWindowActions {
         canvasFlipVertical = SimpleAction.stateful("canvas-flip-vertical", null, Variant.boolean_(false));
         canvasFlipVertical.onChangeState(value -> toggleFlipVertical(value, mainWindow));
 
+        //Tiles
+        canvasShowTiles = SimpleAction.stateful("canvas-show-tiles", null, Variant.boolean_(false));
+        canvasShowTiles.onChangeState(value -> toggleShowTiles(value, mainWindow));
+
+        SimpleAction canvasTilesSet1x1 = new SimpleAction("canvas-tiles-set-1x1", null);
+        canvasTilesSet1x1.onActivate(parameter -> setTileSteps(mainWindow, 0, 0));
+
+        SimpleAction canvasTilesSet3x3 = new SimpleAction("canvas-tiles-set-3x3", null);
+        canvasTilesSet3x3.onActivate(parameter -> setTileSteps(mainWindow, 1, 1));
+
+        SimpleAction canvasTilesSet5x5 = new SimpleAction("canvas-tiles-set-5x5", null);
+        canvasTilesSet5x5.onActivate(parameter -> setTileSteps(mainWindow, 2, 2));
+
+        SimpleAction canvasTilesSet7x7 = new SimpleAction("canvas-tiles-set-7x7", null);
+        canvasTilesSet7x7.onActivate(parameter -> setTileSteps(mainWindow, 3, 3));
+
+        SimpleAction canvasTilesSet9x9 = new SimpleAction("canvas-tiles-set-9x9", null);
+        canvasTilesSet9x9.onActivate(parameter -> setTileSteps(mainWindow, 4, 4));
+
+        SimpleAction canvasTilesSet3x1 = new SimpleAction("canvas-tiles-set-3x1", null);
+        canvasTilesSet3x1.onActivate(parameter -> setTileSteps(mainWindow, 1, 0));
+
+        SimpleAction canvasTilesSet5x3 = new SimpleAction("canvas-tiles-set-5x3", null);
+        canvasTilesSet5x3.onActivate(parameter -> setTileSteps(mainWindow, 2, 1));
+
+        SimpleAction canvasTilesSet7x3 = new SimpleAction("canvas-tiles-set-7x3", null);
+        canvasTilesSet7x3.onActivate(parameter -> setTileSteps(mainWindow, 3, 1));
+
+        SimpleAction canvasTilesSet9x3 = new SimpleAction("canvas-tiles-set-9x3", null);
+        canvasTilesSet9x3.onActivate(parameter -> setTileSteps(mainWindow, 4, 1));
+
+        SimpleAction canvasTilesSet1x3 = new SimpleAction("canvas-tiles-set-1x3", null);
+        canvasTilesSet1x3.onActivate(parameter -> setTileSteps(mainWindow, 0, 1));
+
+        SimpleAction canvasTilesSet3x5 = new SimpleAction("canvas-tiles-set-3x5", null);
+        canvasTilesSet3x5.onActivate(parameter -> setTileSteps(mainWindow, 1, 2));
+
+        SimpleAction canvasTilesSet3x7 = new SimpleAction("canvas-tiles-set-3x7", null);
+        canvasTilesSet3x7.onActivate(parameter -> setTileSteps(mainWindow, 1, 3));
+
+        SimpleAction canvasTilesSet3x9 = new SimpleAction("canvas-tiles-set-3x9", null);
+        canvasTilesSet3x9.onActivate(parameter -> setTileSteps(mainWindow, 1, 4));
+
+        //Grid
+        canvasShowGrid = SimpleAction.stateful("canvas-show-grid", null, Variant.boolean_(false));
+        canvasShowGrid.onChangeState(value -> toggleShowGrid(value, mainWindow));
+
+        canvasBoldGridLines = SimpleAction.stateful("canvas-grid-bold-lines", null, Variant.boolean_(false));
+        canvasBoldGridLines.onChangeState(value -> toggleBoldGridLines(value, mainWindow));
+
+        SimpleAction canvasGridSet1x1 = new SimpleAction("canvas-grid-set-1x1", null);
+        canvasGridSet1x1.onActivate(parameter -> setGridSteps(mainWindow, 1, 1));
+
+        SimpleAction canvasGridSet8x8 = new SimpleAction("canvas-grid-set-8x8", null);
+        canvasGridSet8x8.onActivate(parameter -> setGridSteps(mainWindow, 8, 8));
+
+        SimpleAction canvasGridSet16x16 = new SimpleAction("canvas-grid-set-16x16", null);
+        canvasGridSet16x16.onActivate(parameter -> setGridSteps(mainWindow, 16, 16));
+
+        SimpleAction canvasGridSet32x32 = new SimpleAction("canvas-grid-set-32x32", null);
+        canvasGridSet32x32.onActivate(parameter -> setGridSteps(mainWindow, 32, 32));
+
+        SimpleAction canvasGridSet64x64 = new SimpleAction("canvas-grid-set-64x64", null);
+        canvasGridSet64x64.onActivate(parameter -> setGridSteps(mainWindow, 64, 64));
+
+        SimpleAction canvasGridSet128x128 = new SimpleAction("canvas-grid-set-128x128", null);
+        canvasGridSet128x128.onActivate(parameter -> setGridSteps(mainWindow, 128, 128));
+
         applicationWindow.addAction(fullscreenAction);
         applicationWindow.addAction(canvasResetView);
         applicationWindow.addAction(canvasResetPosition);
@@ -148,6 +221,28 @@ public class MainWindowActions {
         applicationWindow.addAction(canvasFlipReset);
         applicationWindow.addAction(canvasFlipHorizontal);
         applicationWindow.addAction(canvasFlipVertical);
+        applicationWindow.addAction(canvasShowTiles);
+        applicationWindow.addAction(canvasTilesSet1x1);
+        applicationWindow.addAction(canvasTilesSet3x3);
+        applicationWindow.addAction(canvasTilesSet5x5);
+        applicationWindow.addAction(canvasTilesSet7x7);
+        applicationWindow.addAction(canvasTilesSet9x9);
+        applicationWindow.addAction(canvasTilesSet3x1);
+        applicationWindow.addAction(canvasTilesSet5x3);
+        applicationWindow.addAction(canvasTilesSet7x3);
+        applicationWindow.addAction(canvasTilesSet9x3);
+        applicationWindow.addAction(canvasTilesSet1x3);
+        applicationWindow.addAction(canvasTilesSet3x5);
+        applicationWindow.addAction(canvasTilesSet3x7);
+        applicationWindow.addAction(canvasTilesSet3x9);
+        applicationWindow.addAction(canvasShowGrid);
+        applicationWindow.addAction(canvasBoldGridLines);
+        applicationWindow.addAction(canvasGridSet1x1);
+        applicationWindow.addAction(canvasGridSet8x8);
+        applicationWindow.addAction(canvasGridSet16x16);
+        applicationWindow.addAction(canvasGridSet32x32);
+        applicationWindow.addAction(canvasGridSet64x64);
+        applicationWindow.addAction(canvasGridSet128x128);
 
         applicationWindow.onNotify("fullscreened", _ -> {
             boolean isFullscreen = applicationWindow.isFullscreen();
@@ -179,6 +274,11 @@ public class MainWindowActions {
         }
     }
 
+    private void resetView(MainWindow mainWindow) {
+        mainWindow.getCanvasArea().resetView();
+        resetFlip(mainWindow);
+    }
+
     private void resetFlip(MainWindow mainWindow) {
         canvasFlipHorizontal.setState(Variant.boolean_(false));
         canvasFlipVertical.setState(Variant.boolean_(false));
@@ -199,5 +299,41 @@ public class MainWindowActions {
             canvasFlipVertical.setState(value);
             mainWindow.getCanvasArea().setFlipVertical(state);
         }
+    }
+
+    private void toggleShowTiles(Variant value, MainWindow mainWindow) {
+        if (value != null) {
+            boolean state = value.getBoolean();
+            canvasShowTiles.setState(value);
+            mainWindow.getCanvasArea().setShowTiles(state);
+        }
+    }
+
+    private void setTileSteps(MainWindow mainWindow, int stepX, int stepY) {
+        canvasShowTiles.setState(Variant.boolean_(true));
+        mainWindow.getCanvasArea().setShowTiles(true);
+        mainWindow.getCanvasArea().setTileSteps(stepX, stepY);
+    }
+
+    private void toggleShowGrid(Variant value, MainWindow mainWindow) {
+        if (value != null) {
+            boolean state = value.getBoolean();
+            canvasShowGrid.setState(value);
+            mainWindow.getCanvasArea().setShowGrid(state);
+        }
+    }
+
+    private void toggleBoldGridLines(Variant value, MainWindow mainWindow) {
+        if (value != null) {
+            boolean state = value.getBoolean();
+            canvasBoldGridLines.setState(value);
+            mainWindow.getCanvasArea().setBoldGridLines(state);
+        }
+    }
+
+    private void setGridSteps(MainWindow mainWindow, int stepX, int stepY) {
+        canvasShowGrid.setState(Variant.boolean_(true));
+        mainWindow.getCanvasArea().setShowGrid(true);
+        mainWindow.getCanvasArea().setGridSteps(stepX, stepY);
     }
 }

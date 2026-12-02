@@ -45,8 +45,17 @@ public class CanvasArea {
     private double canvasOffsetY = 0;
     private double canvasZoom = 1f;
     private double canvasRotation = 0;
-    private boolean flipHorizontal = false;
-    private boolean flipVertical = false;
+    private boolean canvasFlipHorizontal = false;
+    private boolean canvasFlipVertical = false;
+
+    private boolean showTiles = false;
+    private int tileStepX = 1;
+    private int tileStepY = 1;
+
+    private boolean showGrid = false;
+    private int gridStepX = 1;
+    private int gridStepY = 1;
+    private boolean boldGridLines = false;
 
     private double dragX = 0;
     private double dragY = 0;
@@ -241,8 +250,6 @@ public class CanvasArea {
     }
 
     private void drawPixelGrid(Context cr, int width, int height, int gridStepX, int gridStepY, int tileStepX, int tileStepY, boolean clip) {
-        boolean bold = false;
-
         Point p1 = cr.deviceToUser(new Point(0, 0));
         Point p2 = cr.deviceToUser(new Point(width, 0));
         Point p3 = cr.deviceToUser(new Point(0, height));
@@ -270,7 +277,7 @@ public class CanvasArea {
             double alpha = Math.min(0.5f, (canvasZoom - threshold) / (threshold * 2.0f) * 0.5f);
 
             cr.save();
-            cr.setLineWidth(1.0f / canvasZoom * (bold ? BOLD_PIXEL_GRID_FACTOR : 1.0f));
+            cr.setLineWidth(1.0f / canvasZoom * (boldGridLines ? BOLD_PIXEL_GRID_FACTOR : 1.0f));
             cr.setOperator(Operator.DIFFERENCE);
             cr.setSourceRGBA(Colors.GRAY.getRed(), Colors.GRAY.getGreen(), Colors.GRAY.getBlue(), alpha);
 
@@ -335,16 +342,9 @@ public class CanvasArea {
 
     private void setDrawingAreaDrawFunction(DrawingArea drawingArea, Context cr, int width, int height) {
         boolean showAll = false;
-        boolean tiles = false;
-        boolean grid = true;
 
-        int tileStepX = 0;
-        int tileStepY = 0;
-
-        int gridStepX = 1;
-        int gridStepY = 1;
-
-        if (!tiles) tileStepX = tileStepY = 0;
+        int tileStepX = showTiles ? this.tileStepX : 0;
+        int tileStepY = showTiles ? this.tileStepY : 0;
 
         double centerX = width / 2.0f;
         double centerY = height / 2.0f;
@@ -352,7 +352,7 @@ public class CanvasArea {
         cr.translate(centerX + canvasOffsetX, centerY + canvasOffsetY);
         cr.rotate(canvasRotation);
         cr.scale(canvasZoom, canvasZoom);
-        cr.scale(flipHorizontal ? -1.0f : 1.0f, flipVertical ? -1.0f : 1.0f);
+        cr.scale(canvasFlipHorizontal ? -1.0f : 1.0f, canvasFlipVertical ? -1.0f : 1.0f);
         cr.translate(-canvas.getWidth() / 2.0f, -canvas.getHeight() / 2.0f);
 
         cr.save();
@@ -375,7 +375,7 @@ public class CanvasArea {
             }
         }
 
-        if (grid && canvasZoom >= PIXEL_GRID_ZOOM / Math.max(gridStepX, gridStepY)) {
+        if (showGrid && canvasZoom >= PIXEL_GRID_ZOOM / Math.max(gridStepX, gridStepY)) {
             drawPixelGrid(cr, width, height, gridStepX, gridStepY, tileStepX, tileStepY, !showAll);
         }
 
@@ -559,17 +559,18 @@ public class CanvasArea {
     }
 
     public boolean isFlipHorizontal() {
-        return flipHorizontal;
+        return canvasFlipHorizontal;
     }
 
     public boolean isFlipVertical() {
-        return flipVertical;
+        return canvasFlipVertical;
     }
 
     public void resetView() {
         resetPosition();
         resetZoom();
         resetRotation();
+        resetFlip();
         updateDrawingArea();
     }
 
@@ -649,18 +650,45 @@ public class CanvasArea {
     }
 
     public void resetFlip() {
-        flipHorizontal = false;
-        flipVertical = false;
+        canvasFlipHorizontal = false;
+        canvasFlipVertical = false;
         updateDrawingArea();
     }
 
     public void setFlipHorizontal(boolean flipHorizontal) {
-        this.flipHorizontal = flipHorizontal;
+        this.canvasFlipHorizontal = flipHorizontal;
         updateDrawingArea();
     }
 
     public void setFlipVertical(boolean flipVertical) {
-        this.flipVertical = flipVertical;
+        this.canvasFlipVertical = flipVertical;
+        updateDrawingArea();
+    }
+
+    public void setShowTiles(boolean show) {
+        this.showTiles = show;
+        updateDrawingArea();
+    }
+
+    public void setTileSteps(int stepX, int stepY) {
+        this.tileStepX = Math.max(0, stepX);
+        this.tileStepY = Math.max(0, stepY);
+        updateDrawingArea();
+    }
+
+    public void setShowGrid(boolean show) {
+        this.showGrid = show;
+        updateDrawingArea();
+    }
+
+    public void setGridSteps(int stepX, int stepY) {
+        this.gridStepX = Math.max(1, stepX);
+        this.gridStepY = Math.max(1, stepY);
+        updateDrawingArea();
+    }
+
+    public void setBoldGridLines(boolean bold) {
+        this.boldGridLines = bold;
         updateDrawingArea();
     }
 }
