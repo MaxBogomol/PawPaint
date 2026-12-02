@@ -45,6 +45,8 @@ public class CanvasArea {
     private double canvasOffsetY = 0;
     private double canvasZoom = 1f;
     private double canvasRotation = 0;
+    private boolean flipHorizontal = false;
+    private boolean flipVertical = false;
 
     private double dragX = 0;
     private double dragY = 0;
@@ -333,8 +335,6 @@ public class CanvasArea {
 
     private void setDrawingAreaDrawFunction(DrawingArea drawingArea, Context cr, int width, int height) {
         boolean showAll = false;
-        boolean flipHorizontal = false;
-        boolean flipVertical = false;
         boolean tiles = false;
         boolean grid = true;
 
@@ -558,6 +558,32 @@ public class CanvasArea {
         updateDrawingArea();
     }
 
+    public boolean isFlipHorizontal() {
+        return flipHorizontal;
+    }
+
+    public boolean isFlipVertical() {
+        return flipVertical;
+    }
+
+    public void resetView() {
+        resetPosition();
+        resetZoom();
+        resetRotation();
+        updateDrawingArea();
+    }
+
+    public void resetPosition() {
+        canvasOffsetX = 0.0f;
+        canvasOffsetY = 0.0f;
+        updateDrawingArea();
+    }
+
+    public void resetZoom() {
+        canvasZoom = 1.0f;
+        updateDrawingArea();
+    }
+
     public void setZoom(double zoom) {
         canvasZoom = Math.clamp(zoom, MIN_ZOOM, MAX_ZOOM);
         clampCanvasOffset();
@@ -570,10 +596,6 @@ public class CanvasArea {
 
     public void zoomOut() {
         setZoom(canvasZoom / 1.25f);
-    }
-
-    public void resetZoom() {
-        setZoom(1.0f);
     }
 
     public void fitCanvasToWindow() {
@@ -611,17 +633,34 @@ public class CanvasArea {
         resetPosition();
     }
 
-    public void resetPosition() {
-        canvasOffsetX = 0.0f;
-        canvasOffsetY = 0.0f;
+    public void resetRotation() {
+        canvasRotation = 0.0f;
         updateDrawingArea();
     }
 
-    public void resetView() {
-        canvasOffsetX = 0.0f;
-        canvasOffsetY = 0.0f;
-        canvasZoom = 1.0f;
-        canvasRotation = 0.0f;
+    public void setRotation(double angle) {
+        canvasRotation = angle;
+        clampCanvasOffset();
+        updateDrawingArea();
+    }
+
+    public void rotateBy(double angle) {
+        setRotation(canvasRotation + angle);
+    }
+
+    public void resetFlip() {
+        flipHorizontal = false;
+        flipVertical = false;
+        updateDrawingArea();
+    }
+
+    public void setFlipHorizontal(boolean flipHorizontal) {
+        this.flipHorizontal = flipHorizontal;
+        updateDrawingArea();
+    }
+
+    public void setFlipVertical(boolean flipVertical) {
+        this.flipVertical = flipVertical;
         updateDrawingArea();
     }
 }

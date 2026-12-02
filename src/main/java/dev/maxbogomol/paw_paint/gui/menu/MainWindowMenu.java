@@ -64,29 +64,53 @@ public class MainWindowMenu {
         windowMainMenu.append("Fullscreen", "win.toggle-fullscreen");
         mainMenu.appendSection("Window", windowMainMenu);
 
-        Menu viewMainMenu = new Menu();
-        viewMainMenu.append("Reset View", "win.canvas-reset-view");
-        viewMainMenu.append("Center", "win.canvas-reset-position");
+        Menu canvasMainMenu = new Menu();
+        canvasMainMenu.append("Reset View", "win.canvas-reset-view");
+        canvasMainMenu.append("Center", "win.canvas-reset-position");
 
         Menu zoomMenu = new Menu();
         zoomMenu.append("Reset Zoom", "win.canvas-zoom-reset");
-        Menu zoomSimpleMenu = new Menu();
-        zoomSimpleMenu.append("Zoom In", "win.canvas-zoom-in");
-        zoomSimpleMenu.append("Zoom Out", "win.canvas-zoom-out");
-        zoomMenu.appendSection(null, zoomSimpleMenu);
+        Menu zoomFreeMenu = new Menu();
+        zoomFreeMenu.append("Zoom In", "win.canvas-zoom-in");
+        zoomFreeMenu.append("Zoom Out", "win.canvas-zoom-out");
+        zoomMenu.appendSection(null, zoomFreeMenu);
         Menu zoomFitMenu = new Menu();
         zoomFitMenu.append("Fit to Window", "win.canvas-fit-to-window");
         zoomFitMenu.append("Fit to Window Width", "win.canvas-fit-to-window-width");
         zoomFitMenu.append("Fit to Window Height", "win.canvas-fit-to-window-height");
         zoomMenu.appendSection(null, zoomFitMenu);
+        Menu zoomFixedMenu = new Menu();
+        zoomFixedMenu.append("16:1 (1600%)", "win.canvas-zoom-set-16-to-1");
+        zoomFixedMenu.append("8:1 (800%)", "win.canvas-zoom-set-8-to-1");
+        zoomFixedMenu.append("4:1 (400%)", "win.canvas-zoom-set-4-to-1");
+        zoomFixedMenu.append("2:1 (200%)", "win.canvas-zoom-set-2-to-1");
+        zoomFixedMenu.append("1:1 (100%)", "win.canvas-zoom-set-1-to-1");
+        zoomFixedMenu.append("1:2 (50%)", "win.canvas-zoom-set-1-to-2");
+        zoomFixedMenu.append("1:4 (25%)", "win.canvas-zoom-set-1-to-4");
+        zoomFixedMenu.append("1:8 (12.5%)", "win.canvas-zoom-set-1-to-8");
+        zoomFixedMenu.append("1:16 (6.25%)", "win.canvas-zoom-set-1-to-16");
+        zoomMenu.appendSection(null, zoomFixedMenu);
         Menu zoomSetMenu = new Menu();
         zoomSetMenu.append("Set Zoom", "win.canvas-zoom-set");
         zoomMenu.appendSection(null, zoomSetMenu);
 
         Menu rotationMenu = new Menu();
         rotationMenu.append("Reset Rotation", "win.canvas-rotation-reset");
+        Menu rotationFreeMenu = new Menu();
+        rotationFreeMenu.append("Rotate 15° Clockwise", "win.canvas-rotate-cw-15");
+        rotationFreeMenu.append("Rotate 15° Counter-Clockwise", "win.canvas-rotate-ccw-15");
+        rotationFreeMenu.append("Rotate 90° Clockwise", "win.canvas-rotate-cw-90");
+        rotationFreeMenu.append("Rotate 90° Counter-Clockwise", "win.canvas-rotate-ccw-90");
+        rotationFreeMenu.append("Rotate 180°", "win.canvas-rotate-180");
+        rotationMenu.appendSection(null, rotationFreeMenu);
+        Menu rotationFixedMenu = new Menu();
+        rotationFixedMenu.append("Set Rotation to 0°", "win.canvas-rotation-set-0");
+        rotationFixedMenu.append("Set Rotation to 90°", "win.canvas-rotation-set-90");
+        rotationFixedMenu.append("Set Rotation to 180°", "win.canvas-rotation-set-180");
+        rotationFixedMenu.append("Set Rotation to 270°", "win.canvas-rotation-set-270");
+        rotationMenu.appendSection(null, rotationFixedMenu);
         Menu rotationSetMenu = new Menu();
-        rotationSetMenu.append("Set Rotation", "win.canvas-zoom-set");
+        rotationSetMenu.append("Set Rotation", "win.canvas-rotation-set");
         rotationMenu.appendSection(null, rotationSetMenu);
 
         Menu flipMenu = new Menu();
@@ -96,11 +120,11 @@ public class MainWindowMenu {
         flipSimpleMenu.append("Flip Vertical", "win.canvas-flip-vertical");
         flipMenu.appendSection(null, flipSimpleMenu);
 
-        viewMainMenu.appendSubmenu("Zoom", zoomMenu);
-        viewMainMenu.appendSubmenu("Rotation", rotationMenu);
-        viewMainMenu.appendSubmenu("Flip", flipMenu);
+        canvasMainMenu.appendSubmenu("Zoom", zoomMenu);
+        canvasMainMenu.appendSubmenu("Rotation", rotationMenu);
+        canvasMainMenu.appendSubmenu("Flip", flipMenu);
 
-        mainMenu.appendSection("View", viewMainMenu);
+        mainMenu.appendSection("Canvas", canvasMainMenu);
 
         popoverMenu.setMenuModel(mainMenu);
         viewButton.setPopover(popoverMenu);
