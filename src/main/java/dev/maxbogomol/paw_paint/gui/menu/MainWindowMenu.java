@@ -55,22 +55,55 @@ public class MainWindowMenu {
     }
 
     private void createViewMenu() {
-        PopoverMenu viewPopoverMenu = new PopoverMenu();
-        viewPopoverMenu.setFlags(PopoverMenuFlags.NESTED);
+        PopoverMenu popoverMenu = new PopoverMenu();
+        popoverMenu.setFlags(PopoverMenuFlags.NESTED);
+
+        Menu mainMenu = new Menu();
+
+        Menu windowMainMenu = new Menu();
+        windowMainMenu.append("Fullscreen", "win.toggle-fullscreen");
+        mainMenu.appendSection("Window", windowMainMenu);
 
         Menu viewMainMenu = new Menu();
-        viewMainMenu.append("Fullscreen", "win.toggle-fullscreen");
-        viewMainMenu.append("Zoom In", "win.canvas-zoom-in");
-        viewMainMenu.append("Zoom Out", "win.canvas-zoom-out");
-        viewMainMenu.append("Zoom Reset", "win.canvas-zoom-reset");
-        viewMainMenu.append("Fit to Window", "win.canvas-fit-to-window");
-        viewMainMenu.append("Fit to Window Width", "win.canvas-fit-to-window-width");
-        viewMainMenu.append("Fit to Window Height", "win.canvas-fit-to-window-height");
-        viewMainMenu.append("Center Canvas", "win.canvas-reset-position");
-        viewMainMenu.append("Reset view", "win.canvas-reset-view");
+        viewMainMenu.append("Reset View", "win.canvas-reset-view");
+        viewMainMenu.append("Center", "win.canvas-reset-position");
 
-        viewPopoverMenu.setMenuModel(viewMainMenu);
-        viewButton.setPopover(viewPopoverMenu);
+        Menu zoomMenu = new Menu();
+        zoomMenu.append("Reset Zoom", "win.canvas-zoom-reset");
+        Menu zoomSimpleMenu = new Menu();
+        zoomSimpleMenu.append("Zoom In", "win.canvas-zoom-in");
+        zoomSimpleMenu.append("Zoom Out", "win.canvas-zoom-out");
+        zoomMenu.appendSection(null, zoomSimpleMenu);
+        Menu zoomFitMenu = new Menu();
+        zoomFitMenu.append("Fit to Window", "win.canvas-fit-to-window");
+        zoomFitMenu.append("Fit to Window Width", "win.canvas-fit-to-window-width");
+        zoomFitMenu.append("Fit to Window Height", "win.canvas-fit-to-window-height");
+        zoomMenu.appendSection(null, zoomFitMenu);
+        Menu zoomSetMenu = new Menu();
+        zoomSetMenu.append("Set Zoom", "win.canvas-zoom-set");
+        zoomMenu.appendSection(null, zoomSetMenu);
+
+        Menu rotationMenu = new Menu();
+        rotationMenu.append("Reset Rotation", "win.canvas-rotation-reset");
+        Menu rotationSetMenu = new Menu();
+        rotationSetMenu.append("Set Rotation", "win.canvas-zoom-set");
+        rotationMenu.appendSection(null, rotationSetMenu);
+
+        Menu flipMenu = new Menu();
+        flipMenu.append("Reset Flip", "win.canvas-flip-reset");
+        Menu flipSimpleMenu = new Menu();
+        flipSimpleMenu.append("Flip Horizontal", "win.canvas-flip-horizontal");
+        flipSimpleMenu.append("Flip Vertical", "win.canvas-flip-vertical");
+        flipMenu.appendSection(null, flipSimpleMenu);
+
+        viewMainMenu.appendSubmenu("Zoom", zoomMenu);
+        viewMainMenu.appendSubmenu("Rotation", rotationMenu);
+        viewMainMenu.appendSubmenu("Flip", flipMenu);
+
+        mainMenu.appendSection("View", viewMainMenu);
+
+        popoverMenu.setMenuModel(mainMenu);
+        viewButton.setPopover(popoverMenu);
     }
 
     public void setHeaderMode() {
