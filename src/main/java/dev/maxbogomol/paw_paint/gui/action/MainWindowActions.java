@@ -29,92 +29,42 @@ public class MainWindowActions {
         fullscreenAction.onChangeState(value -> toggleFullscreen(value, applicationWindow));
 
         //Canvas
-        SimpleAction canvasResetView = new SimpleAction("canvas-reset-view", null);
-        canvasResetView.onActivate(parameter -> resetView(mainWindow));
+        registerAction(applicationWindow, "canvas-reset-view", () -> resetView(mainWindow));
 
-        SimpleAction canvasResetPosition = new SimpleAction("canvas-reset-position", null);
-        canvasResetPosition.onActivate(parameter -> mainWindow.getCanvasArea().resetPosition());
+        //Position
+        registerAction(applicationWindow, "canvas-reset-position", () -> mainWindow.getCanvasArea().resetPosition());
 
         //Zoom
-        SimpleAction canvasZoomIn = new SimpleAction("canvas-zoom-in", null);
-        canvasZoomIn.onActivate(parameter -> mainWindow.getCanvasArea().zoomIn());
-
-        SimpleAction canvasZoomOut = new SimpleAction("canvas-zoom-out", null);
-        canvasZoomOut.onActivate(parameter -> mainWindow.getCanvasArea().zoomOut());
-
-        SimpleAction canvasZoomReset = new SimpleAction("canvas-zoom-reset", null);
-        canvasZoomReset.onActivate(parameter -> mainWindow.getCanvasArea().resetZoom());
-
-        SimpleAction canvasFitToWindow = new SimpleAction("canvas-fit-to-window", null);
-        canvasFitToWindow.onActivate(parameter -> mainWindow.getCanvasArea().fitCanvasToWindow());
-
-        SimpleAction canvasFitToWindowWidth = new SimpleAction("canvas-fit-to-window-width", null);
-        canvasFitToWindowWidth.onActivate(parameter -> mainWindow.getCanvasArea().fitCanvasToWindowWidth());
-
-        SimpleAction canvasFitToWindowHeight = new SimpleAction("canvas-fit-to-window-height", null);
-        canvasFitToWindowHeight.onActivate(parameter -> mainWindow.getCanvasArea().fitCanvasToWindowHeight());
-
-        SimpleAction canvasZoomSet16to1 = new SimpleAction("canvas-zoom-set-16-to-1", null);
-        canvasZoomSet16to1.onActivate(parameter -> mainWindow.getCanvasArea().setZoom(16.0f));
-
-        SimpleAction canvasZoomSet8to1 = new SimpleAction("canvas-zoom-set-8-to-1", null);
-        canvasZoomSet8to1.onActivate(parameter -> mainWindow.getCanvasArea().setZoom(8.0f));
-
-        SimpleAction canvasZoomSet4to1 = new SimpleAction("canvas-zoom-set-4-to-1", null);
-        canvasZoomSet4to1.onActivate(parameter -> mainWindow.getCanvasArea().setZoom(4.0f));
-
-        SimpleAction canvasZoomSet2to1 = new SimpleAction("canvas-zoom-set-2-to-1", null);
-        canvasZoomSet2to1.onActivate(parameter -> mainWindow.getCanvasArea().setZoom(2.0f));
-
-        SimpleAction canvasZoomSet1to1 = new SimpleAction("canvas-zoom-set-1-to-1", null);
-        canvasZoomSet1to1.onActivate(parameter -> mainWindow.getCanvasArea().setZoom(1.0f));
-
-        SimpleAction canvasZoomSet1to2 = new SimpleAction("canvas-zoom-set-1-to-2", null);
-        canvasZoomSet1to2.onActivate(parameter -> mainWindow.getCanvasArea().setZoom(0.5f));
-
-        SimpleAction canvasZoomSet1to4 = new SimpleAction("canvas-zoom-set-1-to-4", null);
-        canvasZoomSet1to4.onActivate(parameter -> mainWindow.getCanvasArea().setZoom(0.25f));
-
-        SimpleAction canvasZoomSet1to8 = new SimpleAction("canvas-zoom-set-1-to-8", null);
-        canvasZoomSet1to8.onActivate(parameter -> mainWindow.getCanvasArea().setZoom(0.125f));
-
-        SimpleAction canvasZoomSet1to16 = new SimpleAction("canvas-zoom-set-1-to-16", null);
-        canvasZoomSet1to16.onActivate(parameter -> mainWindow.getCanvasArea().setZoom(0.0625f));
+        registerAction(applicationWindow, "canvas-zoom-reset", () -> mainWindow.getCanvasArea().resetZoom());
+        registerAction(applicationWindow, "canvas-zoom-in", () -> mainWindow.getCanvasArea().zoomIn());
+        registerAction(applicationWindow, "canvas-zoom-out", () -> mainWindow.getCanvasArea().zoomOut());
+        registerAction(applicationWindow, "canvas-fit-to-window", () -> mainWindow.getCanvasArea().fitCanvasToWindow());
+        registerAction(applicationWindow, "canvas-fit-to-window-width", () -> mainWindow.getCanvasArea().fitCanvasToWindowWidth());
+        registerAction(applicationWindow, "canvas-fit-to-window-height", () -> mainWindow.getCanvasArea().fitCanvasToWindowHeight());
+        registerAction(applicationWindow, "canvas-zoom-set-16-to-1", () -> mainWindow.getCanvasArea().setZoom(16.0f));
+        registerAction(applicationWindow, "canvas-zoom-set-8-to-1", () -> mainWindow.getCanvasArea().setZoom(8.0f));
+        registerAction(applicationWindow, "canvas-zoom-set-4-to-1", () -> mainWindow.getCanvasArea().setZoom(4.0f));
+        registerAction(applicationWindow, "canvas-zoom-set-2-to-1", () -> mainWindow.getCanvasArea().setZoom(2.0f));
+        registerAction(applicationWindow, "canvas-zoom-set-1-to-1", () -> mainWindow.getCanvasArea().setZoom(1.0f));
+        registerAction(applicationWindow, "canvas-zoom-set-1-to-2", () -> mainWindow.getCanvasArea().setZoom(0.5f));
+        registerAction(applicationWindow, "canvas-zoom-set-1-to-4", () -> mainWindow.getCanvasArea().setZoom(0.25f));
+        registerAction(applicationWindow, "canvas-zoom-set-1-to-8", () -> mainWindow.getCanvasArea().setZoom(0.125f));
+        registerAction(applicationWindow, "canvas-zoom-set-1-to-16", () -> mainWindow.getCanvasArea().setZoom(0.0625f));
 
         //Rotation
-        SimpleAction canvasRotationReset = new SimpleAction("canvas-rotation-reset", null);
-        canvasRotationReset.onActivate(parameter -> mainWindow.getCanvasArea().resetRotation());
-
-        SimpleAction canvasRotateCW15 = new SimpleAction("canvas-rotate-cw-15", null);
-        canvasRotateCW15.onActivate(parameter -> mainWindow.getCanvasArea().rotateBy(Math.toRadians(15f)));
-
-        SimpleAction canvasRotateCCW15 = new SimpleAction("canvas-rotate-ccw-15", null);
-        canvasRotateCCW15.onActivate(parameter -> mainWindow.getCanvasArea().rotateBy(Math.toRadians(-15f)));
-
-        SimpleAction canvasRotateCW90 = new SimpleAction("canvas-rotate-cw-90", null);
-        canvasRotateCW90.onActivate(parameter -> mainWindow.getCanvasArea().rotateBy(Math.toRadians(90f)));
-
-        SimpleAction canvasRotateCCCW90 = new SimpleAction("canvas-rotate-ccw-90", null);
-        canvasRotateCCCW90.onActivate(parameter -> mainWindow.getCanvasArea().rotateBy(Math.toRadians(-90f)));
-
-        SimpleAction canvasRotate180 = new SimpleAction("canvas-rotate-180", null);
-        canvasRotate180.onActivate(parameter -> mainWindow.getCanvasArea().rotateBy(Math.toRadians(180f)));
-
-        SimpleAction canvasRotationSet0 = new SimpleAction("canvas-rotation-set-0", null);
-        canvasRotationSet0.onActivate(parameter -> mainWindow.getCanvasArea().setRotation(Math.toRadians(0f)));
-
-        SimpleAction canvasRotationSet90 = new SimpleAction("canvas-rotation-set-90", null);
-        canvasRotationSet90.onActivate(parameter -> mainWindow.getCanvasArea().setRotation(Math.toRadians(90f)));
-
-        SimpleAction canvasRotationSet180 = new SimpleAction("canvas-rotation-set-180", null);
-        canvasRotationSet180.onActivate(parameter -> mainWindow.getCanvasArea().setRotation(Math.toRadians(180f)));
-
-        SimpleAction canvasRotationSet270 = new SimpleAction("canvas-rotation-set-270", null);
-        canvasRotationSet270.onActivate(parameter -> mainWindow.getCanvasArea().setRotation(Math.toRadians(270f)));
+        registerAction(applicationWindow, "canvas-rotation-reset", () -> mainWindow.getCanvasArea().resetRotation());
+        registerAction(applicationWindow, "canvas-rotate-cw-15", () -> mainWindow.getCanvasArea().rotateBy(Math.toRadians(15f)));
+        registerAction(applicationWindow, "canvas-rotate-ccw-15", () -> mainWindow.getCanvasArea().rotateBy(Math.toRadians(-15f)));
+        registerAction(applicationWindow, "canvas-rotate-cw-90", () -> mainWindow.getCanvasArea().rotateBy(Math.toRadians(90f)));
+        registerAction(applicationWindow, "canvas-rotate-ccw-90", () -> mainWindow.getCanvasArea().rotateBy(Math.toRadians(-90f)));
+        registerAction(applicationWindow, "canvas-rotate-180", () -> mainWindow.getCanvasArea().rotateBy(Math.toRadians(180f)));
+        registerAction(applicationWindow, "canvas-rotation-set-0", () -> mainWindow.getCanvasArea().setRotation(Math.toRadians(0f)));
+        registerAction(applicationWindow, "canvas-rotation-set-90", () -> mainWindow.getCanvasArea().setRotation(Math.toRadians(90f)));
+        registerAction(applicationWindow, "canvas-rotation-set-180", () -> mainWindow.getCanvasArea().setRotation(Math.toRadians(180f)));
+        registerAction(applicationWindow, "canvas-rotation-set-270", () -> mainWindow.getCanvasArea().setRotation(Math.toRadians(270f)));
 
         //Flip
-        SimpleAction canvasFlipReset = new SimpleAction("canvas-flip-reset", null);
-        canvasFlipReset.onActivate(parameter -> resetFlip(mainWindow));
+        registerAction(applicationWindow, "canvas-flip-reset", () -> resetFlip(mainWindow));
 
         canvasFlipHorizontal = SimpleAction.stateful("canvas-flip-horizontal", null, Variant.boolean_(false));
         canvasFlipHorizontal.onChangeState(value -> toggleFlipHorizontal(value, mainWindow));
@@ -126,44 +76,19 @@ public class MainWindowActions {
         canvasShowTiles = SimpleAction.stateful("canvas-show-tiles", null, Variant.boolean_(false));
         canvasShowTiles.onChangeState(value -> toggleShowTiles(value, mainWindow));
 
-        SimpleAction canvasTilesSet1x1 = new SimpleAction("canvas-tiles-set-1x1", null);
-        canvasTilesSet1x1.onActivate(parameter -> setTileSteps(mainWindow, 0, 0));
-
-        SimpleAction canvasTilesSet3x3 = new SimpleAction("canvas-tiles-set-3x3", null);
-        canvasTilesSet3x3.onActivate(parameter -> setTileSteps(mainWindow, 1, 1));
-
-        SimpleAction canvasTilesSet5x5 = new SimpleAction("canvas-tiles-set-5x5", null);
-        canvasTilesSet5x5.onActivate(parameter -> setTileSteps(mainWindow, 2, 2));
-
-        SimpleAction canvasTilesSet7x7 = new SimpleAction("canvas-tiles-set-7x7", null);
-        canvasTilesSet7x7.onActivate(parameter -> setTileSteps(mainWindow, 3, 3));
-
-        SimpleAction canvasTilesSet9x9 = new SimpleAction("canvas-tiles-set-9x9", null);
-        canvasTilesSet9x9.onActivate(parameter -> setTileSteps(mainWindow, 4, 4));
-
-        SimpleAction canvasTilesSet3x1 = new SimpleAction("canvas-tiles-set-3x1", null);
-        canvasTilesSet3x1.onActivate(parameter -> setTileSteps(mainWindow, 1, 0));
-
-        SimpleAction canvasTilesSet5x3 = new SimpleAction("canvas-tiles-set-5x3", null);
-        canvasTilesSet5x3.onActivate(parameter -> setTileSteps(mainWindow, 2, 1));
-
-        SimpleAction canvasTilesSet7x3 = new SimpleAction("canvas-tiles-set-7x3", null);
-        canvasTilesSet7x3.onActivate(parameter -> setTileSteps(mainWindow, 3, 1));
-
-        SimpleAction canvasTilesSet9x3 = new SimpleAction("canvas-tiles-set-9x3", null);
-        canvasTilesSet9x3.onActivate(parameter -> setTileSteps(mainWindow, 4, 1));
-
-        SimpleAction canvasTilesSet1x3 = new SimpleAction("canvas-tiles-set-1x3", null);
-        canvasTilesSet1x3.onActivate(parameter -> setTileSteps(mainWindow, 0, 1));
-
-        SimpleAction canvasTilesSet3x5 = new SimpleAction("canvas-tiles-set-3x5", null);
-        canvasTilesSet3x5.onActivate(parameter -> setTileSteps(mainWindow, 1, 2));
-
-        SimpleAction canvasTilesSet3x7 = new SimpleAction("canvas-tiles-set-3x7", null);
-        canvasTilesSet3x7.onActivate(parameter -> setTileSteps(mainWindow, 1, 3));
-
-        SimpleAction canvasTilesSet3x9 = new SimpleAction("canvas-tiles-set-3x9", null);
-        canvasTilesSet3x9.onActivate(parameter -> setTileSteps(mainWindow, 1, 4));
+        registerAction(applicationWindow, "canvas-tiles-set-1x1", () -> setTileSteps(mainWindow, 0, 0));
+        registerAction(applicationWindow, "canvas-tiles-set-3x3", () -> setTileSteps(mainWindow, 1, 1));
+        registerAction(applicationWindow, "canvas-tiles-set-5x5", () -> setTileSteps(mainWindow, 2, 2));
+        registerAction(applicationWindow, "canvas-tiles-set-7x7", () -> setTileSteps(mainWindow, 3, 3));
+        registerAction(applicationWindow, "canvas-tiles-set-9x9", () -> setTileSteps(mainWindow, 4, 4));
+        registerAction(applicationWindow, "canvas-tiles-set-3x1", () -> setTileSteps(mainWindow, 1, 0));
+        registerAction(applicationWindow, "canvas-tiles-set-5x3", () -> setTileSteps(mainWindow, 2, 1));
+        registerAction(applicationWindow, "canvas-tiles-set-7x3", () -> setTileSteps(mainWindow, 3, 1));
+        registerAction(applicationWindow, "canvas-tiles-set-9x3", () -> setTileSteps(mainWindow, 4, 1));
+        registerAction(applicationWindow, "canvas-tiles-set-1x3", () -> setTileSteps(mainWindow, 0, 1));
+        registerAction(applicationWindow, "canvas-tiles-set-3x5", () -> setTileSteps(mainWindow, 1, 2));
+        registerAction(applicationWindow, "canvas-tiles-set-3x7", () -> setTileSteps(mainWindow, 1, 3));
+        registerAction(applicationWindow, "canvas-tiles-set-3x9", () -> setTileSteps(mainWindow, 1, 4));
 
         //Grid
         canvasShowGrid = SimpleAction.stateful("canvas-show-grid", null, Variant.boolean_(false));
@@ -172,77 +97,19 @@ public class MainWindowActions {
         canvasBoldGridLines = SimpleAction.stateful("canvas-grid-bold-lines", null, Variant.boolean_(false));
         canvasBoldGridLines.onChangeState(value -> toggleBoldGridLines(value, mainWindow));
 
-        SimpleAction canvasGridSet1x1 = new SimpleAction("canvas-grid-set-1x1", null);
-        canvasGridSet1x1.onActivate(parameter -> setGridSteps(mainWindow, 1, 1));
-
-        SimpleAction canvasGridSet8x8 = new SimpleAction("canvas-grid-set-8x8", null);
-        canvasGridSet8x8.onActivate(parameter -> setGridSteps(mainWindow, 8, 8));
-
-        SimpleAction canvasGridSet16x16 = new SimpleAction("canvas-grid-set-16x16", null);
-        canvasGridSet16x16.onActivate(parameter -> setGridSteps(mainWindow, 16, 16));
-
-        SimpleAction canvasGridSet32x32 = new SimpleAction("canvas-grid-set-32x32", null);
-        canvasGridSet32x32.onActivate(parameter -> setGridSteps(mainWindow, 32, 32));
-
-        SimpleAction canvasGridSet64x64 = new SimpleAction("canvas-grid-set-64x64", null);
-        canvasGridSet64x64.onActivate(parameter -> setGridSteps(mainWindow, 64, 64));
-
-        SimpleAction canvasGridSet128x128 = new SimpleAction("canvas-grid-set-128x128", null);
-        canvasGridSet128x128.onActivate(parameter -> setGridSteps(mainWindow, 128, 128));
+        registerAction(applicationWindow, "canvas-grid-set-1x1", () -> setGridSteps(mainWindow, 1, 1));
+        registerAction(applicationWindow, "canvas-grid-set-8x8", () -> setGridSteps(mainWindow, 8, 8));
+        registerAction(applicationWindow, "canvas-grid-set-16x16", () -> setGridSteps(mainWindow, 16, 16));
+        registerAction(applicationWindow, "canvas-grid-set-32x32", () -> setGridSteps(mainWindow, 32, 32));
+        registerAction(applicationWindow, "canvas-grid-set-64x64", () -> setGridSteps(mainWindow, 64, 64));
+        registerAction(applicationWindow, "canvas-grid-set-128x128", () -> setGridSteps(mainWindow, 128, 128));
 
         applicationWindow.addAction(fullscreenAction);
-        applicationWindow.addAction(canvasResetView);
-        applicationWindow.addAction(canvasResetPosition);
-        applicationWindow.addAction(canvasZoomIn);
-        applicationWindow.addAction(canvasZoomOut);
-        applicationWindow.addAction(canvasZoomReset);
-        applicationWindow.addAction(canvasFitToWindow);
-        applicationWindow.addAction(canvasFitToWindowWidth);
-        applicationWindow.addAction(canvasFitToWindowHeight);
-        applicationWindow.addAction(canvasZoomSet16to1);
-        applicationWindow.addAction(canvasZoomSet8to1);
-        applicationWindow.addAction(canvasZoomSet4to1);
-        applicationWindow.addAction(canvasZoomSet2to1);
-        applicationWindow.addAction(canvasZoomSet1to1);
-        applicationWindow.addAction(canvasZoomSet1to2);
-        applicationWindow.addAction(canvasZoomSet1to4);
-        applicationWindow.addAction(canvasZoomSet1to8);
-        applicationWindow.addAction(canvasZoomSet1to16);
-        applicationWindow.addAction(canvasRotationReset);
-        applicationWindow.addAction(canvasRotateCW15);
-        applicationWindow.addAction(canvasRotateCCW15);
-        applicationWindow.addAction(canvasRotateCW90);
-        applicationWindow.addAction(canvasRotateCCCW90);
-        applicationWindow.addAction(canvasRotate180);
-        applicationWindow.addAction(canvasRotationSet0);
-        applicationWindow.addAction(canvasRotationSet90);
-        applicationWindow.addAction(canvasRotationSet180);
-        applicationWindow.addAction(canvasRotationSet270);
-        applicationWindow.addAction(canvasFlipReset);
         applicationWindow.addAction(canvasFlipHorizontal);
         applicationWindow.addAction(canvasFlipVertical);
         applicationWindow.addAction(canvasShowTiles);
-        applicationWindow.addAction(canvasTilesSet1x1);
-        applicationWindow.addAction(canvasTilesSet3x3);
-        applicationWindow.addAction(canvasTilesSet5x5);
-        applicationWindow.addAction(canvasTilesSet7x7);
-        applicationWindow.addAction(canvasTilesSet9x9);
-        applicationWindow.addAction(canvasTilesSet3x1);
-        applicationWindow.addAction(canvasTilesSet5x3);
-        applicationWindow.addAction(canvasTilesSet7x3);
-        applicationWindow.addAction(canvasTilesSet9x3);
-        applicationWindow.addAction(canvasTilesSet1x3);
-        applicationWindow.addAction(canvasTilesSet3x5);
-        applicationWindow.addAction(canvasTilesSet3x7);
-        applicationWindow.addAction(canvasTilesSet3x9);
         applicationWindow.addAction(canvasShowGrid);
         applicationWindow.addAction(canvasBoldGridLines);
-        applicationWindow.addAction(canvasGridSet1x1);
-        applicationWindow.addAction(canvasGridSet8x8);
-        applicationWindow.addAction(canvasGridSet16x16);
-        applicationWindow.addAction(canvasGridSet32x32);
-        applicationWindow.addAction(canvasGridSet64x64);
-        applicationWindow.addAction(canvasGridSet128x128);
 
         applicationWindow.onNotify("fullscreened", _ -> {
             boolean isFullscreen = applicationWindow.isFullscreen();
@@ -259,6 +126,12 @@ public class MainWindowActions {
         });
 
         application.setAccelsForAction("win.toggle-fullscreen", new String[]{"F11"});
+    }
+
+    private void registerAction(ApplicationWindow applicationWindow, String name, Runnable callback) {
+        SimpleAction action = new SimpleAction(name, null);
+        action.onActivate(parameter -> callback.run());
+        applicationWindow.addAction(action);
     }
 
     private void toggleFullscreen(Variant value, ApplicationWindow applicationWindow) {
