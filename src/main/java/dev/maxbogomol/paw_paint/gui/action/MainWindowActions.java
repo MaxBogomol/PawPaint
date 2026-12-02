@@ -31,6 +31,12 @@ public class MainWindowActions {
         SimpleAction canvasFitToWindow = new SimpleAction("canvas-fit-to-window", null);
         canvasFitToWindow.onActivate(parameter -> mainWindow.getCanvasArea().fitCanvasToWindow());
 
+        SimpleAction canvasFitToWindowWidth = new SimpleAction("canvas-fit-to-window-width", null);
+        canvasFitToWindowWidth.onActivate(parameter -> mainWindow.getCanvasArea().fitCanvasToWindowWidth());
+
+        SimpleAction canvasFitToWindowHeight = new SimpleAction("canvas-fit-to-window-height", null);
+        canvasFitToWindowHeight.onActivate(parameter -> mainWindow.getCanvasArea().fitCanvasToWindowHeight());
+
         SimpleAction canvasResetPosition = new SimpleAction("canvas-reset-position", null);
         canvasResetPosition.onActivate(parameter -> mainWindow.getCanvasArea().resetPosition());
 
@@ -42,6 +48,8 @@ public class MainWindowActions {
         applicationWindow.addAction(canvasZoomOut);
         applicationWindow.addAction(canvasZoomReset);
         applicationWindow.addAction(canvasFitToWindow);
+        applicationWindow.addAction(canvasFitToWindowWidth);
+        applicationWindow.addAction(canvasFitToWindowHeight);
         applicationWindow.addAction(canvasResetPosition);
         applicationWindow.addAction(canvasResetView);
 

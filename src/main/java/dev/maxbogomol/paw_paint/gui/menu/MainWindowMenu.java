@@ -64,6 +64,8 @@ public class MainWindowMenu {
         viewMainMenu.append("Zoom Out", "win.canvas-zoom-out");
         viewMainMenu.append("Zoom Reset", "win.canvas-zoom-reset");
         viewMainMenu.append("Fit to Window", "win.canvas-fit-to-window");
+        viewMainMenu.append("Fit to Window Width", "win.canvas-fit-to-window-width");
+        viewMainMenu.append("Fit to Window Height", "win.canvas-fit-to-window-height");
         viewMainMenu.append("Center Canvas", "win.canvas-reset-position");
         viewMainMenu.append("Reset view", "win.canvas-reset-view");
 

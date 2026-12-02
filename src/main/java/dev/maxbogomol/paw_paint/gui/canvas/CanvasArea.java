@@ -587,6 +587,26 @@ public class CanvasArea {
         resetPosition();
     }
 
+    public void fitCanvasToWindowWidth() {
+        double width = drawingArea.getWidth();
+        double height = drawingArea.getHeight();
+        if (width > 0 && height > 0) {
+            double scaleX = width / canvas.getWidth();
+            canvasZoom = Math.clamp(scaleX, MIN_ZOOM, MAX_ZOOM);
+        }
+        resetPosition();
+    }
+
+    public void fitCanvasToWindowHeight() {
+        double width = drawingArea.getWidth();
+        double height = drawingArea.getHeight();
+        if (width > 0 && height > 0) {
+            double scaleY = height / canvas.getHeight();
+            canvasZoom = Math.clamp(scaleY, MIN_ZOOM, MAX_ZOOM);
+        }
+        resetPosition();
+    }
+
     public void resetPosition() {
         canvasOffsetX = 0.0f;
         canvasOffsetY = 0.0f;
