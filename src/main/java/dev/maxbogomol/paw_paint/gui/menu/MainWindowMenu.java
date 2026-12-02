@@ -42,9 +42,9 @@ public class MainWindowMenu {
 
         scrolledTabsBar.setChild(barBox);
 
-        createViewMenu();
-
         setIconMode();
+
+        createViewMenu();
     }
 
     private MenuButton createTabButton() {
@@ -63,6 +63,20 @@ public class MainWindowMenu {
         Menu windowMainMenu = new Menu();
         windowMainMenu.append("Fullscreen", "win.toggle-fullscreen");
         windowMainMenu.append("Transparent", "win.window-transparent");
+
+        Menu menuBarMenu = new Menu();
+
+        Menu menuBarPositionMenu = new Menu();
+        menuBarPositionMenu.append("Header", "win.window-menu-position::header");
+        menuBarPositionMenu.append("Window", "win.window-menu-position::window");
+        menuBarMenu.appendSection("Position", menuBarPositionMenu);
+        Menu menuBarStyleMenu = new Menu();
+        menuBarStyleMenu.append("Text", "win.window-menu-style::text");
+        menuBarStyleMenu.append("Icons", "win.window-menu-style::icons");
+        menuBarMenu.appendSection("Style", menuBarStyleMenu);
+
+        windowMainMenu.appendSubmenu("Menu Bar", menuBarMenu);
+
         mainMenu.appendSection("Window", windowMainMenu);
 
         Menu canvasMainMenu = new Menu();

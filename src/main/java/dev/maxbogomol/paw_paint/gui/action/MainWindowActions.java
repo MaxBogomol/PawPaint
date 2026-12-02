@@ -6,11 +6,15 @@ import org.gnome.gio.SimpleAction;
 import org.gnome.glib.Variant;
 import org.gnome.gtk.Application;
 import org.gnome.gtk.ApplicationWindow;
+import org.javagi.glib.types.VariantTypes;
 
 public class MainWindowActions {
 
     private SimpleAction fullscreenAction;
     private SimpleAction transparentWindowAction;
+
+    private SimpleAction windowMenuPositionAction;
+    private SimpleAction windowMenuStyleAction;
 
     private SimpleAction canvasShowAllAction;
 
@@ -29,10 +33,17 @@ public class MainWindowActions {
 
         //Window
         fullscreenAction = SimpleAction.stateful("toggle-fullscreen", null, Variant.boolean_(false));
-        fullscreenAction.onChangeState(value -> toggleFullscreen(value, applicationWindow));
+        fullscreenAction.onChangeState(value -> toggleFullscreen(value, mainWindow));
 
         transparentWindowAction = SimpleAction.stateful("window-transparent", null, Variant.boolean_(false));
-        transparentWindowAction.onChangeState(value -> toggleTransparentWindow(value, mainWindow, applicationWindow));
+        transparentWindowAction.onChangeState(value -> toggleTransparentWindow(value, mainWindow));
+
+        //Menu
+        windowMenuPositionAction = SimpleAction.stateful("window-menu-position", VariantTypes.STRING, Variant.string("header"));
+        windowMenuPositionAction.onChangeState(value -> setWindowMenuPosition(value, mainWindow));
+
+        windowMenuStyleAction = SimpleAction.stateful("window-menu-style", VariantTypes.STRING, Variant.string("icons"));
+        windowMenuStyleAction.onChangeState(value -> setWindowMenuStyle(value, mainWindow));
 
         //Canvas
         registerAction(applicationWindow, "canvas-reset-view", () -> resetView(mainWindow));
@@ -115,6 +126,8 @@ public class MainWindowActions {
 
         applicationWindow.addAction(fullscreenAction);
         applicationWindow.addAction(transparentWindowAction);
+        applicationWindow.addAction(windowMenuPositionAction);
+        applicationWindow.addAction(windowMenuStyleAction);
         applicationWindow.addAction(canvasShowAllAction);
         applicationWindow.addAction(canvasFlipHorizontalAction);
         applicationWindow.addAction(canvasFlipVerticalAction);
@@ -129,8 +142,10 @@ public class MainWindowActions {
                 fullscreenAction.setState(Variant.boolean_(isFullscreen));
             }
 
+            windowMenuPositionAction.setEnabled(!isFullscreen);
+
             if (!isFullscreen) {
-                mainWindow.setMenuHeaderMode();
+                setWindowMenuPosition(windowMenuPositionAction.getState(), mainWindow);
             } else {
                 mainWindow.setMenuWindowMode();
             }
@@ -145,30 +160,66 @@ public class MainWindowActions {
         applicationWindow.addAction(action);
     }
 
-    private void toggleFullscreen(Variant value, ApplicationWindow applicationWindow) {
+    private void toggleFullscreen(Variant value, MainWindow mainWindow) {
         if (value != null) {
             boolean isFullscreen = value.getBoolean();
             fullscreenAction.setState(value);
 
             if (isFullscreen) {
-                applicationWindow.fullscreen();
+                mainWindow.getApplicationWindow().fullscreen();
             } else {
-                applicationWindow.unfullscreen();
+                mainWindow.getApplicationWindow().unfullscreen();
             }
         }
     }
 
-    private void toggleTransparentWindow(Variant value, MainWindow mainWindow, ApplicationWindow applicationWindow) {
+    private void toggleTransparentWindow(Variant value, MainWindow mainWindow) {
         if (value != null) {
             boolean isTransparent = value.getBoolean();
             transparentWindowAction.setState(value);
 
             if (isTransparent) {
-                applicationWindow.addCssClass("pawpaint-transparent-window");
+                mainWindow.getApplicationWindow().addCssClass("pawpaint-transparent-window");
                 mainWindow.getCanvasArea().setShowBackground(false);
             } else {
-                applicationWindow.removeCssClass("pawpaint-transparent-window");
+                mainWindow.getApplicationWindow().removeCssClass("pawpaint-transparent-window");
                 mainWindow.getCanvasArea().setShowBackground(true);
+            }
+        }
+    }
+
+    private void setWindowMenuPosition(Variant value, MainWindow mainWindow) {
+        if (value != null) {
+            String state = value.getString(null);
+            windowMenuPositionAction.setState(Variant.string(state));
+
+            switch (state) {
+                case "header": {
+                    mainWindow.setMenuHeaderMode();
+                    break;
+                }
+                case "window": {
+                    mainWindow.setMenuWindowMode();
+                    break;
+                }
+            }
+        }
+    }
+
+    private void setWindowMenuStyle(Variant value, MainWindow mainWindow) {
+        if (value != null) {
+            String state = value.getString(null);
+            windowMenuStyleAction.setState(Variant.string(state));
+
+            switch (state) {
+                case "text": {
+                    mainWindow.getMenu().setTextMode();
+                    break;
+                }
+                case "icons": {
+                    mainWindow.getMenu().setIconMode();
+                    break;
+                }
             }
         }
     }
