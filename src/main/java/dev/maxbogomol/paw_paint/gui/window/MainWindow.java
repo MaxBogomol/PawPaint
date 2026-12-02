@@ -128,9 +128,8 @@ public class MainWindow {
         headerBar.packStart(menuHeaderBox);
 
         applicationWindow.setChild(mainBox);
-        //applicationWindow.addCssClass("pawpaint-transparent-window");
 
-        DockWindow dockWindow = new DockWindow(applicationWindow);
+        DockWindow dockWindow = new DockWindow(applicationWindow, false);
         LayersDockPanel layersDockPanel = new LayersDockPanel();
         layersDockPanel.setCanvas(canvas);
         dockWindow.addDockPanel(layersDockPanel);

@@ -48,6 +48,9 @@ public class CanvasArea {
     private boolean canvasFlipHorizontal = false;
     private boolean canvasFlipVertical = false;
 
+    private boolean showAll = false;
+    private boolean showBackground = true;
+
     private boolean showTiles = false;
     private int tileStepX = 1;
     private int tileStepY = 1;
@@ -249,6 +252,19 @@ public class CanvasArea {
         cr.restore();
     }
 
+    private void drawBackground(Context cr, int tileStepX, int tileStepY, boolean showAll) {
+        cr.save();
+        if (!showAll) {
+            cr.translate(-canvas.getWidth() * tileStepX, -canvas.getHeight() * tileStepY);
+            cr.rectangle(0, 0, canvas.getWidth() * (tileStepX * 2 + 1), canvas.getHeight() * (tileStepY * 2 + 1));
+            cr.clip();
+        }
+        cr.identityMatrix();
+        cr.setSource(backgroundPattern);
+        cr.paint();
+        cr.restore();
+    }
+
     private void drawPixelGrid(Context cr, int width, int height, int gridStepX, int gridStepY, int tileStepX, int tileStepY, boolean clip) {
         Point p1 = cr.deviceToUser(new Point(0, 0));
         Point p2 = cr.deviceToUser(new Point(width, 0));
@@ -341,8 +357,6 @@ public class CanvasArea {
     }
 
     private void setDrawingAreaDrawFunction(DrawingArea drawingArea, Context cr, int width, int height) {
-        boolean showAll = false;
-
         int tileStepX = showTiles ? this.tileStepX : 0;
         int tileStepY = showTiles ? this.tileStepY : 0;
 
@@ -355,16 +369,7 @@ public class CanvasArea {
         cr.scale(canvasFlipHorizontal ? -1.0f : 1.0f, canvasFlipVertical ? -1.0f : 1.0f);
         cr.translate(-canvas.getWidth() / 2.0f, -canvas.getHeight() / 2.0f);
 
-        cr.save();
-        if (!showAll) {
-            cr.translate(-canvas.getWidth() * tileStepX, -canvas.getHeight() * tileStepY);
-            cr.rectangle(0, 0, canvas.getWidth() * (tileStepX * 2 + 1), canvas.getHeight() * (tileStepY * 2 + 1));
-            cr.clip();
-        }
-        cr.identityMatrix();
-        cr.setSource(backgroundPattern);
-        cr.paint();
-        cr.restore();
+        if (showBackground) drawBackground(cr, tileStepX, tileStepY, showAll);
 
         for (int y = -tileStepY; y <= tileStepY; y++) {
             for (int x = -tileStepX; x <= tileStepX; x++) {
@@ -662,6 +667,16 @@ public class CanvasArea {
 
     public void setFlipVertical(boolean flipVertical) {
         this.canvasFlipVertical = flipVertical;
+        updateDrawingArea();
+    }
+
+    public void setShowAll(boolean show) {
+        this.showAll = show;
+        updateDrawingArea();
+    }
+
+    public void setShowBackground(boolean show) {
+        this.showBackground = show;
         updateDrawingArea();
     }
 

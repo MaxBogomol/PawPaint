@@ -10,14 +10,17 @@ import org.gnome.gtk.ApplicationWindow;
 public class MainWindowActions {
 
     private SimpleAction fullscreenAction;
+    private SimpleAction transparentWindowAction;
 
-    private SimpleAction canvasFlipHorizontal;
-    private SimpleAction canvasFlipVertical;
+    private SimpleAction canvasShowAllAction;
 
-    private SimpleAction canvasShowTiles;
+    private SimpleAction canvasFlipHorizontalAction;
+    private SimpleAction canvasFlipVerticalAction;
 
-    private SimpleAction canvasShowGrid;
-    private SimpleAction canvasBoldGridLines;
+    private SimpleAction canvasShowTilesAction;
+
+    private SimpleAction canvasShowGridAction;
+    private SimpleAction canvasBoldGridLinesAction;
 
     public void create(MainWindow mainWindow) {
         PawPaint pawPaint = PawPaint.getInstance();
@@ -28,8 +31,14 @@ public class MainWindowActions {
         fullscreenAction = SimpleAction.stateful("toggle-fullscreen", null, Variant.boolean_(false));
         fullscreenAction.onChangeState(value -> toggleFullscreen(value, applicationWindow));
 
+        transparentWindowAction = SimpleAction.stateful("window-transparent", null, Variant.boolean_(false));
+        transparentWindowAction.onChangeState(value -> toggleTransparentWindow(value, mainWindow, applicationWindow));
+
         //Canvas
         registerAction(applicationWindow, "canvas-reset-view", () -> resetView(mainWindow));
+
+        canvasShowAllAction = SimpleAction.stateful("canvas-show-all", null, Variant.boolean_(false));
+        canvasShowAllAction.onChangeState(value -> toggleShowAll(value, mainWindow));
 
         //Position
         registerAction(applicationWindow, "canvas-reset-position", () -> mainWindow.getCanvasArea().resetPosition());
@@ -66,15 +75,15 @@ public class MainWindowActions {
         //Flip
         registerAction(applicationWindow, "canvas-flip-reset", () -> resetFlip(mainWindow));
 
-        canvasFlipHorizontal = SimpleAction.stateful("canvas-flip-horizontal", null, Variant.boolean_(false));
-        canvasFlipHorizontal.onChangeState(value -> toggleFlipHorizontal(value, mainWindow));
+        canvasFlipHorizontalAction = SimpleAction.stateful("canvas-flip-horizontal", null, Variant.boolean_(false));
+        canvasFlipHorizontalAction.onChangeState(value -> toggleFlipHorizontal(value, mainWindow));
 
-        canvasFlipVertical = SimpleAction.stateful("canvas-flip-vertical", null, Variant.boolean_(false));
-        canvasFlipVertical.onChangeState(value -> toggleFlipVertical(value, mainWindow));
+        canvasFlipVerticalAction = SimpleAction.stateful("canvas-flip-vertical", null, Variant.boolean_(false));
+        canvasFlipVerticalAction.onChangeState(value -> toggleFlipVertical(value, mainWindow));
 
         //Tiles
-        canvasShowTiles = SimpleAction.stateful("canvas-show-tiles", null, Variant.boolean_(false));
-        canvasShowTiles.onChangeState(value -> toggleShowTiles(value, mainWindow));
+        canvasShowTilesAction = SimpleAction.stateful("canvas-show-tiles", null, Variant.boolean_(false));
+        canvasShowTilesAction.onChangeState(value -> toggleShowTiles(value, mainWindow));
 
         registerAction(applicationWindow, "canvas-tiles-set-1x1", () -> setTileSteps(mainWindow, 0, 0));
         registerAction(applicationWindow, "canvas-tiles-set-3x3", () -> setTileSteps(mainWindow, 1, 1));
@@ -91,11 +100,11 @@ public class MainWindowActions {
         registerAction(applicationWindow, "canvas-tiles-set-3x9", () -> setTileSteps(mainWindow, 1, 4));
 
         //Grid
-        canvasShowGrid = SimpleAction.stateful("canvas-show-grid", null, Variant.boolean_(false));
-        canvasShowGrid.onChangeState(value -> toggleShowGrid(value, mainWindow));
+        canvasShowGridAction = SimpleAction.stateful("canvas-show-grid", null, Variant.boolean_(false));
+        canvasShowGridAction.onChangeState(value -> toggleShowGrid(value, mainWindow));
 
-        canvasBoldGridLines = SimpleAction.stateful("canvas-grid-bold-lines", null, Variant.boolean_(false));
-        canvasBoldGridLines.onChangeState(value -> toggleBoldGridLines(value, mainWindow));
+        canvasBoldGridLinesAction = SimpleAction.stateful("canvas-grid-bold-lines", null, Variant.boolean_(false));
+        canvasBoldGridLinesAction.onChangeState(value -> toggleBoldGridLines(value, mainWindow));
 
         registerAction(applicationWindow, "canvas-grid-set-1x1", () -> setGridSteps(mainWindow, 1, 1));
         registerAction(applicationWindow, "canvas-grid-set-8x8", () -> setGridSteps(mainWindow, 8, 8));
@@ -105,11 +114,13 @@ public class MainWindowActions {
         registerAction(applicationWindow, "canvas-grid-set-128x128", () -> setGridSteps(mainWindow, 128, 128));
 
         applicationWindow.addAction(fullscreenAction);
-        applicationWindow.addAction(canvasFlipHorizontal);
-        applicationWindow.addAction(canvasFlipVertical);
-        applicationWindow.addAction(canvasShowTiles);
-        applicationWindow.addAction(canvasShowGrid);
-        applicationWindow.addAction(canvasBoldGridLines);
+        applicationWindow.addAction(transparentWindowAction);
+        applicationWindow.addAction(canvasShowAllAction);
+        applicationWindow.addAction(canvasFlipHorizontalAction);
+        applicationWindow.addAction(canvasFlipVerticalAction);
+        applicationWindow.addAction(canvasShowTilesAction);
+        applicationWindow.addAction(canvasShowGridAction);
+        applicationWindow.addAction(canvasBoldGridLinesAction);
 
         applicationWindow.onNotify("fullscreened", _ -> {
             boolean isFullscreen = applicationWindow.isFullscreen();
@@ -147,21 +158,44 @@ public class MainWindowActions {
         }
     }
 
+    private void toggleTransparentWindow(Variant value, MainWindow mainWindow, ApplicationWindow applicationWindow) {
+        if (value != null) {
+            boolean isTransparent = value.getBoolean();
+            transparentWindowAction.setState(value);
+
+            if (isTransparent) {
+                applicationWindow.addCssClass("pawpaint-transparent-window");
+                mainWindow.getCanvasArea().setShowBackground(false);
+            } else {
+                applicationWindow.removeCssClass("pawpaint-transparent-window");
+                mainWindow.getCanvasArea().setShowBackground(true);
+            }
+        }
+    }
+
+    private void toggleShowAll(Variant value, MainWindow mainWindow) {
+        if (value != null) {
+            boolean state = value.getBoolean();
+            canvasShowAllAction.setState(value);
+            mainWindow.getCanvasArea().setShowAll(state);
+        }
+    }
+
     private void resetView(MainWindow mainWindow) {
         mainWindow.getCanvasArea().resetView();
         resetFlip(mainWindow);
     }
 
     private void resetFlip(MainWindow mainWindow) {
-        canvasFlipHorizontal.setState(Variant.boolean_(false));
-        canvasFlipVertical.setState(Variant.boolean_(false));
+        canvasFlipHorizontalAction.setState(Variant.boolean_(false));
+        canvasFlipVerticalAction.setState(Variant.boolean_(false));
         mainWindow.getCanvasArea().resetFlip();
     }
 
     private void toggleFlipHorizontal(Variant value, MainWindow mainWindow) {
         if (value != null) {
             boolean state = value.getBoolean();
-            canvasFlipHorizontal.setState(value);
+            canvasFlipHorizontalAction.setState(value);
             mainWindow.getCanvasArea().setFlipHorizontal(state);
         }
     }
@@ -169,7 +203,7 @@ public class MainWindowActions {
     private void toggleFlipVertical(Variant value, MainWindow mainWindow) {
         if (value != null) {
             boolean state = value.getBoolean();
-            canvasFlipVertical.setState(value);
+            canvasFlipVerticalAction.setState(value);
             mainWindow.getCanvasArea().setFlipVertical(state);
         }
     }
@@ -177,13 +211,13 @@ public class MainWindowActions {
     private void toggleShowTiles(Variant value, MainWindow mainWindow) {
         if (value != null) {
             boolean state = value.getBoolean();
-            canvasShowTiles.setState(value);
+            canvasShowTilesAction.setState(value);
             mainWindow.getCanvasArea().setShowTiles(state);
         }
     }
 
     private void setTileSteps(MainWindow mainWindow, int stepX, int stepY) {
-        canvasShowTiles.setState(Variant.boolean_(true));
+        canvasShowTilesAction.setState(Variant.boolean_(true));
         mainWindow.getCanvasArea().setShowTiles(true);
         mainWindow.getCanvasArea().setTileSteps(stepX, stepY);
     }
@@ -191,7 +225,7 @@ public class MainWindowActions {
     private void toggleShowGrid(Variant value, MainWindow mainWindow) {
         if (value != null) {
             boolean state = value.getBoolean();
-            canvasShowGrid.setState(value);
+            canvasShowGridAction.setState(value);
             mainWindow.getCanvasArea().setShowGrid(state);
         }
     }
@@ -199,13 +233,13 @@ public class MainWindowActions {
     private void toggleBoldGridLines(Variant value, MainWindow mainWindow) {
         if (value != null) {
             boolean state = value.getBoolean();
-            canvasBoldGridLines.setState(value);
+            canvasBoldGridLinesAction.setState(value);
             mainWindow.getCanvasArea().setBoldGridLines(state);
         }
     }
 
     private void setGridSteps(MainWindow mainWindow, int stepX, int stepY) {
-        canvasShowGrid.setState(Variant.boolean_(true));
+        canvasShowGridAction.setState(Variant.boolean_(true));
         mainWindow.getCanvasArea().setShowGrid(true);
         mainWindow.getCanvasArea().setGridSteps(stepX, stepY);
     }

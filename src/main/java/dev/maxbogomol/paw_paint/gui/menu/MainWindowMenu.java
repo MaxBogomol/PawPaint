@@ -62,10 +62,16 @@ public class MainWindowMenu {
 
         Menu windowMainMenu = new Menu();
         windowMainMenu.append("Fullscreen", "win.toggle-fullscreen");
+        windowMainMenu.append("Transparent", "win.window-transparent");
         mainMenu.appendSection("Window", windowMainMenu);
 
         Menu canvasMainMenu = new Menu();
-        canvasMainMenu.append("Reset View", "win.canvas-reset-view");
+
+        Menu viewMenu = new Menu();
+        viewMenu.append("Reset View", "win.canvas-reset-view");
+        Menu viewCanvasMenu = new Menu();
+        viewCanvasMenu.append("Show All", "win.canvas-show-all");
+        viewMenu.appendSection(null, viewCanvasMenu);
 
         Menu positionMenu = new Menu();
         positionMenu.append("Reset Position", "win.canvas-reset-position");
@@ -162,6 +168,7 @@ public class MainWindowMenu {
         gridSetMenu.append("Set Grid", "win.canvas-grid-set");
         gridMenu.appendSection(null, gridSetMenu);
 
+        canvasMainMenu.appendSubmenu("View", viewMenu);
         canvasMainMenu.appendSubmenu("Position", positionMenu);
         canvasMainMenu.appendSubmenu("Zoom", zoomMenu);
         canvasMainMenu.appendSubmenu("Rotation", rotationMenu);
