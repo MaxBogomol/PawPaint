@@ -11,9 +11,11 @@ import dev.maxbogomol.paw_paint.core.color.format.ColorFormat;
 import dev.maxbogomol.paw_paint.core.color.format.ColorFormats;
 import dev.maxbogomol.paw_paint.gui.action.MainWindowActions;
 import dev.maxbogomol.paw_paint.gui.canvas.CanvasArea;
+import dev.maxbogomol.paw_paint.gui.menu.MainWindowMenu;
+import dev.maxbogomol.paw_paint.gui.window.dock_window.DockHandler;
 import dev.maxbogomol.paw_paint.gui.window.dock_window.DockWindow;
 import dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel.LayersDockPanel;
-import dev.maxbogomol.paw_paint.gui.menu.MainWindowMenu;
+import dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel.SimpleDockPanel;
 import org.gnome.gtk.*;
 import org.gnome.pango.EllipsizeMode;
 
@@ -27,13 +29,13 @@ public class MainWindow {
 
     private final MainWindowActions mainWindowActions;
 
-    private ApplicationWindow applicationWindow;
-    private Label titleLabel;
-    private HeaderBar headerBar;
+    private final ApplicationWindow applicationWindow;
+    private final Label titleLabel;
+    private final HeaderBar headerBar;
 
-    private Box mainBox;
-    private Box menuHeaderBox;
-    private Box menuBox;
+    private final Box mainBox;
+    private final Box menuHeaderBox;
+    private final Box menuBox;
 
     private MainWindowMenu mainWindowMenu;
     private CanvasArea canvasArea;
@@ -123,7 +125,10 @@ public class MainWindow {
         menuHeaderBox.append(mainWindowMenu.getHeaderBarBox());
 
         mainBox.append(menuBox);
-        mainBox.append(canvasArea.getMainWidgetBox());
+
+        DockHandler dockHandler = new DockHandler(applicationWindow, canvasArea.getMainWidgetBox());
+
+        mainBox.append(dockHandler.getMainWidgetBox());
 
         headerBar.packStart(menuHeaderBox);
 
@@ -133,6 +138,12 @@ public class MainWindow {
         LayersDockPanel layersDockPanel = new LayersDockPanel();
         layersDockPanel.setCanvas(canvas);
         dockWindow.addDockPanel(layersDockPanel);
+
+        DockWindow dockWindow1 = new DockWindow(applicationWindow, false);
+        dockWindow1.addDockPanel(new SimpleDockPanel());
+
+        dockHandler.splitWidget(canvasArea.getMainWidgetBox(), dockWindow.getMainWidgetBox(), PositionType.BOTTOM);
+        dockHandler.splitWidget(dockWindow.getMainWidgetBox(), dockWindow1.getMainWidgetBox(), PositionType.RIGHT);
 
         mainWindowActions.create(this);
 
