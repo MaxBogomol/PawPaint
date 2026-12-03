@@ -51,6 +51,8 @@ public class CanvasArea {
     private boolean showAll = false;
     private boolean showBackground = true;
 
+    private boolean touchRotationSnap = true;
+
     private boolean showTiles = false;
     private int tileStepX = 1;
     private int tileStepY = 1;
@@ -548,7 +550,7 @@ public class CanvasArea {
             canvasZoom = Math.clamp(touchZoom * scale, MIN_ZOOM, MAX_ZOOM);
         } else {
             canvasRotation = touchRotation + angleDelta;
-            canvasRotation = canvasRotationSnap(canvasRotation, TOUCH_ROTATION_SNAP_THRESHOLD);
+            if (touchRotationSnap) canvasRotation = canvasRotationSnap(canvasRotation, TOUCH_ROTATION_SNAP_THRESHOLD);
         }
 
         double newScale = canvasZoom / touchZoom;
@@ -659,6 +661,10 @@ public class CanvasArea {
 
     public void rotateBy(double angle) {
         setRotation(canvasRotation + angle);
+    }
+
+    public void setTouchRotationSnap(boolean snap) {
+        this.touchRotationSnap = snap;
     }
 
     public void resetFlip() {

@@ -134,6 +134,9 @@ public class MainWindowMenu {
         Menu rotationSetMenu = new Menu();
         rotationSetMenu.append("Set Rotation", "win.canvas-rotation-set");
         rotationMenu.appendSection(null, rotationSetMenu);
+        Menu rotationSettingsMenu = new Menu();
+        rotationSettingsMenu.append("Snap Rotation on Touch", "win.canvas-touch-rotation-snap");
+        rotationMenu.appendSection(null, rotationSettingsMenu);
 
         Menu flipMenu = new Menu();
         flipMenu.append("Reset Flip", "win.canvas-flip-reset");

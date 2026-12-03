@@ -18,6 +18,8 @@ public class MainWindowActions {
 
     private SimpleAction canvasShowAllAction;
 
+    private SimpleAction canvasTouchRotationSnapAction;
+
     private SimpleAction canvasFlipHorizontalAction;
     private SimpleAction canvasFlipVerticalAction;
 
@@ -75,6 +77,10 @@ public class MainWindowActions {
         registerAction(applicationWindow, "canvas-zoom-set-1-to-4", () -> mainWindow.getCanvasArea().setZoom(0.25f));
         registerAction(applicationWindow, "canvas-zoom-set-1-to-8", () -> mainWindow.getCanvasArea().setZoom(0.125f));
         registerAction(applicationWindow, "canvas-zoom-set-1-to-16", () -> mainWindow.getCanvasArea().setZoom(0.0625f));
+
+        canvasTouchRotationSnapAction = SimpleAction.stateful("canvas-touch-rotation-snap", null, Variant.boolean_(true));
+        canvasTouchRotationSnapAction.onChangeState(value -> toggleTouchRotationSnap(value, mainWindow));
+        applicationWindow.addAction(canvasTouchRotationSnapAction);
 
         //Rotation
         registerAction(applicationWindow, "canvas-rotation-reset", () -> mainWindow.getCanvasArea().resetRotation());
@@ -257,6 +263,14 @@ public class MainWindowActions {
     private void resetView(MainWindow mainWindow) {
         mainWindow.getCanvasArea().resetView();
         resetFlip(mainWindow);
+    }
+
+    private void toggleTouchRotationSnap(Variant value, MainWindow mainWindow) {
+        if (value != null) {
+            boolean state = value.getBoolean();
+            canvasTouchRotationSnapAction.setState(value);
+            mainWindow.getCanvasArea().setTouchRotationSnap(state);
+        }
     }
 
     private void resetFlip(MainWindow mainWindow) {
