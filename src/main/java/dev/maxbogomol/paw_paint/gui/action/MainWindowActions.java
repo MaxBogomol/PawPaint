@@ -26,6 +26,11 @@ public class MainWindowActions {
     private SimpleAction canvasShowGridAction;
     private SimpleAction canvasBoldGridLinesAction;
 
+    private SimpleAction canvasShowAnchorPointsAction;
+    private SimpleAction canvasShowDragMovingAnchorPointsAction;
+    private SimpleAction canvasShowDragRotatingAnchorPointsAction;
+    private SimpleAction canvasShowTouchAnchorPointsAction;
+
     public void create(MainWindow mainWindow) {
         PawPaint pawPaint = PawPaint.getInstance();
         Application application = pawPaint.getApplication();
@@ -124,6 +129,19 @@ public class MainWindowActions {
         registerAction(applicationWindow, "canvas-grid-set-64x64", () -> setGridSteps(mainWindow, 64, 64));
         registerAction(applicationWindow, "canvas-grid-set-128x128", () -> setGridSteps(mainWindow, 128, 128));
 
+        //Anchor Points
+        canvasShowAnchorPointsAction = SimpleAction.stateful("canvas-show-anchor-points", null, Variant.boolean_(true));
+        canvasShowAnchorPointsAction.onChangeState(value -> toggleShowAnchorPoints(value, mainWindow));
+
+        canvasShowDragMovingAnchorPointsAction = SimpleAction.stateful("canvas-anchor-points-drag-moving", null, Variant.boolean_(true));
+        canvasShowDragMovingAnchorPointsAction.onChangeState(value -> toggleShowDragMovingAnchorPoints(value, mainWindow));
+
+        canvasShowDragRotatingAnchorPointsAction = SimpleAction.stateful("canvas-anchor-points-drag-rotating", null, Variant.boolean_(true));
+        canvasShowDragRotatingAnchorPointsAction.onChangeState(value -> toggleShowDragRotatingAnchorPoints(value, mainWindow));
+
+        canvasShowTouchAnchorPointsAction = SimpleAction.stateful("canvas-anchor-points-touch", null, Variant.boolean_(true));
+        canvasShowTouchAnchorPointsAction.onChangeState(value -> toggleShowTouchAnchorPoints(value, mainWindow));
+
         applicationWindow.addAction(fullscreenAction);
         applicationWindow.addAction(transparentWindowAction);
         applicationWindow.addAction(windowMenuPositionAction);
@@ -134,6 +152,10 @@ public class MainWindowActions {
         applicationWindow.addAction(canvasShowTilesAction);
         applicationWindow.addAction(canvasShowGridAction);
         applicationWindow.addAction(canvasBoldGridLinesAction);
+        applicationWindow.addAction(canvasShowAnchorPointsAction);
+        applicationWindow.addAction(canvasShowDragMovingAnchorPointsAction);
+        applicationWindow.addAction(canvasShowDragRotatingAnchorPointsAction);
+        applicationWindow.addAction(canvasShowTouchAnchorPointsAction);
 
         applicationWindow.onNotify("fullscreened", _ -> {
             boolean isFullscreen = applicationWindow.isFullscreen();
@@ -293,5 +315,47 @@ public class MainWindowActions {
         canvasShowGridAction.setState(Variant.boolean_(true));
         mainWindow.getCanvasArea().setShowGrid(true);
         mainWindow.getCanvasArea().setGridSteps(stepX, stepY);
+    }
+
+    private void toggleShowAnchorPoints(Variant value, MainWindow mainWindow) {
+        if (value != null) {
+            boolean state = value.getBoolean();
+            canvasShowAnchorPointsAction.setState(value);
+            mainWindow.getCanvasArea().setShowAnchorPoints(state);
+        }
+    }
+
+    private void enableShowAnchorPoints(MainWindow mainWindow) {
+        Variant value = canvasShowAnchorPointsAction.getState();
+        if (value != null && !value.getBoolean()) {
+            toggleShowAnchorPoints(Variant.boolean_(true), mainWindow);
+        }
+    }
+
+    private void toggleShowDragMovingAnchorPoints(Variant value, MainWindow mainWindow) {
+        if (value != null) {
+            boolean state = value.getBoolean();
+            canvasShowDragMovingAnchorPointsAction.setState(value);
+            mainWindow.getCanvasArea().setShowDragMovingAnchorPoints(state);
+            if (state) enableShowAnchorPoints(mainWindow);
+        }
+    }
+
+    private void toggleShowDragRotatingAnchorPoints(Variant value, MainWindow mainWindow) {
+        if (value != null) {
+            boolean state = value.getBoolean();
+            canvasShowDragRotatingAnchorPointsAction.setState(value);
+            mainWindow.getCanvasArea().setShowDragRotatingAnchorPoints(state);
+            if (state) enableShowAnchorPoints(mainWindow);
+        }
+    }
+
+    private void toggleShowTouchAnchorPoints(Variant value, MainWindow mainWindow) {
+        if (value != null) {
+            boolean state = value.getBoolean();
+            canvasShowTouchAnchorPointsAction.setState(value);
+            mainWindow.getCanvasArea().setShowTouchAnchorPoints(state);
+            if (state) enableShowAnchorPoints(mainWindow);
+        }
     }
 }

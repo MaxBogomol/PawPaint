@@ -60,6 +60,11 @@ public class CanvasArea {
     private int gridStepY = 1;
     private boolean boldGridLines = false;
 
+    private boolean showAnchorPoints = true;
+    private boolean showDragMovingAnchorPoints = true;
+    private boolean showDragRotatingAnchorPoints = true;
+    private boolean showTouchAnchorPoints = true;
+
     private double dragX = 0;
     private double dragY = 0;
     private double dragStartX = 0;
@@ -350,7 +355,7 @@ public class CanvasArea {
         cr.stroke();
 
         cr.setSourceRGBA(Colors.LIGHT_GRAY.getRed(), Colors.LIGHT_GRAY.getGreen(), Colors.LIGHT_GRAY.getBlue(), 0.5f);
-        cr.arc(touchX, touchY, 6f, 0, Math.PI * 2f);
+        cr.arc(touchX, touchY, 6f * (canvasZoom / touchZoom), 0, Math.PI * 2f);
         cr.stroke();
 
         cr.restore();
@@ -384,9 +389,11 @@ public class CanvasArea {
             drawPixelGrid(cr, width, height, gridStepX, gridStepY, tileStepX, tileStepY, !showAll);
         }
 
-        if (isDragMoving) drawDragAnchorPoints(cr, 0, 0, false);
-        if (isDragRotating) drawDragAnchorPoints(cr, centerX, centerY, true);
-        if (isTouchMoving) drawTouchAnchorPoints(cr);
+        if (showAnchorPoints) {
+            if (showDragMovingAnchorPoints && isDragMoving) drawDragAnchorPoints(cr, 0, 0, false);
+            if (showDragRotatingAnchorPoints && isDragRotating) drawDragAnchorPoints(cr, centerX, centerY, true);
+            if (showTouchAnchorPoints && isTouchMoving) drawTouchAnchorPoints(cr);
+        }
     }
 
     private void onCanvasDragBegin(GestureDrag gestureDrag, double startX, double startY) {
@@ -704,6 +711,26 @@ public class CanvasArea {
 
     public void setBoldGridLines(boolean bold) {
         this.boldGridLines = bold;
+        updateDrawingArea();
+    }
+
+    public void setShowAnchorPoints(boolean show) {
+        this.showAnchorPoints = show;
+        updateDrawingArea();
+    }
+
+    public void setShowDragMovingAnchorPoints(boolean show) {
+        this.showDragMovingAnchorPoints = show;
+        updateDrawingArea();
+    }
+
+    public void setShowDragRotatingAnchorPoints(boolean show) {
+        this.showDragRotatingAnchorPoints = show;
+        updateDrawingArea();
+    }
+
+    public void setShowTouchAnchorPoints(boolean show) {
+        this.showTouchAnchorPoints = show;
         updateDrawingArea();
     }
 }

@@ -182,6 +182,12 @@ public class MainWindowMenu {
         gridSetMenu.append("Set Grid", "win.canvas-grid-set");
         gridMenu.appendSection(null, gridSetMenu);
 
+        Menu anchorPointsMenu = new Menu();
+        anchorPointsMenu.append("Show Anchor Points", "win.canvas-show-anchor-points");
+        anchorPointsMenu.append("Drag Moving", "win.canvas-anchor-points-drag-moving");
+        anchorPointsMenu.append("Drag Rotating", "win.canvas-anchor-points-drag-rotating");
+        anchorPointsMenu.append("Touch", "win.canvas-anchor-points-touch");
+
         canvasMainMenu.appendSubmenu("View", viewMenu);
         canvasMainMenu.appendSubmenu("Position", positionMenu);
         canvasMainMenu.appendSubmenu("Zoom", zoomMenu);
@@ -189,6 +195,7 @@ public class MainWindowMenu {
         canvasMainMenu.appendSubmenu("Flip", flipMenu);
         canvasMainMenu.appendSubmenu("Tiles", tilesMenu);
         canvasMainMenu.appendSubmenu("Grid", gridMenu);
+        canvasMainMenu.appendSubmenu("Anchor Points", anchorPointsMenu);
 
         mainMenu.appendSection("Canvas", canvasMainMenu);
 
