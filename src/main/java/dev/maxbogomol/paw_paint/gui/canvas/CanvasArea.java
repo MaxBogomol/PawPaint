@@ -27,7 +27,7 @@ public class CanvasArea {
     private static final double ZOOM_CLAMP_SCALE = 0.1f;
     private static final double ROTATION_ANGLE_LOCK = Math.toRadians(15.0f);
     private static final double MOUSE_SCROLL_ANGLE_STEP = Math.toRadians(5.0f);
-    private static final double TOUCH_ROTATION_SNAP_THRESHOLD = Math.toRadians(1.0f);
+    private static final double TOUCH_ROTATION_SNAP_THRESHOLD = Math.toRadians(1.5f);
 
     private final Canvas canvas;
 
