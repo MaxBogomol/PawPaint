@@ -17,7 +17,7 @@ public class PawPaint {
     private static final String APPLICATION_ID = "dev.maxbogomol.paw_paint";
     public static final String APPLICATION_NAME = "Paw Paint";
     public static final String APPLICATION_VERSION = "0.1";
-    public static final String COMPATABILITY_VERSION = "0.1";
+    public static final String COMPATIBILITY_VERSION = "0.1";
 
     public static PawPaint instance;
 
