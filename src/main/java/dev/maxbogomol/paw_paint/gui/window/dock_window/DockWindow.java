@@ -47,7 +47,7 @@ public class DockWindow {
     private final Box mainBox;
     private final Separator mainSeparator;
 
-    private Menu settingsSettingsPositionMenu;
+    private Menu settingsPositionMenu;
 
     private PositionType barPosition = PositionType.TOP;
 
@@ -130,6 +130,7 @@ public class DockWindow {
         }
 
         createSettingsMenu();
+        createSettingsMenuActions();
 
         setupSettingsPosition();
         setupBarOrientation();
@@ -143,76 +144,78 @@ public class DockWindow {
     }
 
     private void createSettingsMenu() {
-        PopoverMenu settingsPopoverMenu = new PopoverMenu();
-        settingsPopoverMenu.setFlags(PopoverMenuFlags.NESTED);
+        PopoverMenu popoverMenu = new PopoverMenu();
+        popoverMenu.setFlags(PopoverMenuFlags.NESTED);
 
-        Menu settingsMainMenu = new Menu();
+        Menu mainMenu = new Menu();
 
-        //Settings position
-        settingsSettingsPositionMenu = new Menu();
-        setupSettingsSettingsPositionMenu(headerBarShow);
+        //Menu
+        Menu menuMenu = new Menu();
 
-        //Header bar show
-        Menu settingsHeaderBarShowMenu = new Menu();
-        settingsHeaderBarShowMenu.append("Show", "menu.header-show::show");
-        settingsHeaderBarShowMenu.append("Hide", "menu.header-show::hide");
+        settingsPositionMenu = new Menu();
+        setupSettingsPositionMenu(headerBarShow);
+        menuMenu.appendSection("Position", settingsPositionMenu);
+
+        //Header bar
+        Menu headerBarMenu = new Menu();
+
+        Menu headerBarVisibilityMenu = new Menu();
+        headerBarVisibilityMenu.append("Show", "menu.header-show::show");
+        headerBarVisibilityMenu.append("Hide", "menu.header-show::hide");
+        headerBarMenu.appendSection("Visibility", headerBarVisibilityMenu);
 
         //Bar
-        Menu settingsBarMenu = new Menu();
+        Menu barMenu = new Menu();
 
-        Menu settingsBarPositionMenu = new Menu();
-        settingsBarPositionMenu.append("Left", "menu.bar-position::left");
-        settingsBarPositionMenu.append("Right", "menu.bar-position::right");
-        settingsBarPositionMenu.append("Top", "menu.bar-position::top");
-        settingsBarPositionMenu.append("Bottom", "menu.bar-position::bottom");
-
-        Menu settingsBarAlignMenu = new Menu();
-        settingsBarAlignMenu.append("Start", "menu.bar-align::start");
-        settingsBarAlignMenu.append("Center", "menu.bar-align::center");
-        settingsBarAlignMenu.append("End", "menu.bar-align::end");
-
-        settingsBarMenu.appendSubmenu("Position", settingsBarPositionMenu);
-        settingsBarMenu.appendSubmenu("Align", settingsBarAlignMenu);
+        Menu barPositionMenu = new Menu();
+        barPositionMenu.append("Left", "menu.bar-position::left");
+        barPositionMenu.append("Right", "menu.bar-position::right");
+        barPositionMenu.append("Top", "menu.bar-position::top");
+        barPositionMenu.append("Bottom", "menu.bar-position::bottom");
+        barMenu.appendSection("Position", barPositionMenu);
+        Menu barAlignMenu = new Menu();
+        barAlignMenu.append("Start", "menu.bar-align::start");
+        barAlignMenu.append("Center", "menu.bar-align::center");
+        barAlignMenu.append("End", "menu.bar-align::end");
+        barMenu.appendSection("Align", barAlignMenu);
 
         //Dock-panels
-        Menu settingsDockPanelsMenu = new Menu();
+        Menu dockPanelsMenu = new Menu();
 
-        Menu settingsDockPanelsAnimationMenu = new Menu();
-        settingsDockPanelsAnimationMenu.append("None", "menu.dock-panels-animation::none");
-        settingsDockPanelsAnimationMenu.append("Fade", "menu.dock-panels-animation::fade");
-        settingsDockPanelsAnimationMenu.append("Left-Right", "menu.dock-panels-animation::left-right");
-        settingsDockPanelsAnimationMenu.append("Up-Down", "menu.dock-panels-animation::up-down");
+        Menu dockPanelsAnimationMenu = new Menu();
+        dockPanelsAnimationMenu.append("None", "menu.dock-panels-animation::none");
+        dockPanelsAnimationMenu.append("Fade", "menu.dock-panels-animation::fade");
+        dockPanelsAnimationMenu.append("Left-Right", "menu.dock-panels-animation::left-right");
+        dockPanelsAnimationMenu.append("Up-Down", "menu.dock-panels-animation::up-down");
 
-        settingsDockPanelsMenu.appendSubmenu("Animation", settingsDockPanelsAnimationMenu);
-        settingsDockPanelsMenu.append("Reverse", "menu.dock-panels-reverse");
+        dockPanelsMenu.appendSubmenu("Animation", dockPanelsAnimationMenu);
+        dockPanelsMenu.append("Reverse", "menu.dock-panels-reverse");
 
         //Main
-        settingsMainMenu.appendSubmenu("Position", settingsSettingsPositionMenu);
-        if (!isWindow) settingsMainMenu.appendSubmenu("Header", settingsHeaderBarShowMenu);
-        settingsMainMenu.appendSubmenu("Bar", settingsBarMenu);
-        settingsMainMenu.appendSubmenu("Dock-panels", settingsDockPanelsMenu);
+        mainMenu.appendSubmenu("Menu", menuMenu);
+        if (!isWindow) mainMenu.appendSubmenu("Header",  headerBarMenu);
+        mainMenu.appendSubmenu("Bar", barMenu);
+        mainMenu.appendSubmenu("Dock-panels", dockPanelsMenu);
 
-        settingsPopoverMenu.setMenuModel(settingsMainMenu);
-        settingsButton.setPopover(settingsPopoverMenu);
-
-        createSettingMenuActions(settingsPopoverMenu);
+        popoverMenu.setMenuModel(mainMenu);
+        settingsButton.setPopover(popoverMenu);
     }
 
-    private void setupSettingsSettingsPositionMenu(boolean header) {
-        settingsSettingsPositionMenu.removeAll();
-        settingsSettingsPositionMenu.append("Start", "menu.settings-position::start");
-        settingsSettingsPositionMenu.append("End", "menu.settings-position::end");
-        if (header) settingsSettingsPositionMenu.append("Header", "menu.settings-position::header");
+    private void setupSettingsPositionMenu(boolean header) {
+        settingsPositionMenu.removeAll();
+        settingsPositionMenu.append("Start", "menu.settings-position::start");
+        settingsPositionMenu.append("End", "menu.settings-position::end");
+        if (header) settingsPositionMenu.append("Header", "menu.settings-position::header");
     }
 
-    private void createSettingMenuActions(PopoverMenu popoverMenu) {
+    private void createSettingsMenuActions() {
         SimpleAction settingsPositionAction = SimpleAction.stateful("settings-position", VariantTypes.STRING, Variant.string("end"));
-        settingsPositionAction.onActivate(parameter -> {
-            if (parameter != null) {
-                String value = parameter.getString(null);
-                settingsPositionAction.setState(Variant.string(value));
+        settingsPositionAction.onChangeState(value -> {
+            if (value != null) {
+                String state = value.getString(null);
+                settingsPositionAction.setState(Variant.string(state));
 
-                switch (value) {
+                switch (state) {
                     case "start": {
                         settingsPosition = Align.START;
                         break;
@@ -232,12 +235,12 @@ public class DockWindow {
         });
 
         SimpleAction headerBarShowAction = SimpleAction.stateful("header-show", VariantTypes.STRING, Variant.string("hide"));
-        headerBarShowAction.onActivate(parameter -> {
-            if (parameter != null) {
-                String value = parameter.getString(null);
-                headerBarShowAction.setState(Variant.string(value));
+        headerBarShowAction.onChangeState(value -> {
+            if (value != null) {
+                String state = value.getString(null);
+                headerBarShowAction.setState(Variant.string(state));
 
-                switch (value) {
+                switch (state) {
                     case "show": {
                         headerBarShow = true;
                         break;
@@ -253,18 +256,18 @@ public class DockWindow {
                     }
                 }
 
-                setupSettingsSettingsPositionMenu(headerBarShow);
+                setupSettingsPositionMenu(headerBarShow);
                 setupHeaderBarShow();
             }
         });
 
         SimpleAction barPositionAction = SimpleAction.stateful("bar-position", VariantTypes.STRING, Variant.string("top"));
-        barPositionAction.onActivate(parameter -> {
-            if (parameter != null) {
-                String value = parameter.getString(null);
-                barPositionAction.setState(Variant.string(value));
+        barPositionAction.onChangeState(value -> {
+            if (value != null) {
+                String state = value.getString(null);
+                barPositionAction.setState(Variant.string(state));
 
-                switch (value) {
+                switch (state) {
                     case "left": {
                         barPosition = PositionType.LEFT;
                         break;
@@ -290,12 +293,12 @@ public class DockWindow {
         });
 
         SimpleAction barAlignAction = SimpleAction.stateful("bar-align", VariantTypes.STRING, Variant.string("start"));
-        barAlignAction.onActivate(parameter -> {
-            if (parameter != null) {
-                String value = parameter.getString(null);
-                barAlignAction.setState(Variant.string(value));
+        barAlignAction.onChangeState(value -> {
+            if (value != null) {
+                String state = value.getString(null);
+                barAlignAction.setState(Variant.string(state));
 
-                switch (value) {
+                switch (state) {
                     case "start": {
                         barAlign = Align.START;
                         break;
@@ -315,12 +318,12 @@ public class DockWindow {
         });
 
         SimpleAction dockPanelsAnimationAction = SimpleAction.stateful("dock-panels-animation", VariantTypes.STRING, Variant.string("left-right"));
-        dockPanelsAnimationAction.onActivate(parameter -> {
-            if (parameter != null) {
-                String value = parameter.getString(null);
-                dockPanelsAnimationAction.setState(Variant.string(value));
+        dockPanelsAnimationAction.onChangeState(value -> {
+            if (value != null) {
+                String state = value.getString(null);
+                dockPanelsAnimationAction.setState(Variant.string(state));
 
-                switch (value) {
+                switch (state) {
                     case "none": {
                         dockPanelsAnimation = StackTransitionType.NONE;
                         break;
@@ -358,7 +361,7 @@ public class DockWindow {
         customGroup.addAction(dockPanelsAnimationAction);
         customGroup.addAction(dockPanelsReverseAction);
 
-        popoverMenu.insertActionGroup("menu", customGroup);
+        settingsButton.insertActionGroup("menu", customGroup);
     }
 
     private void setupSettingsPosition(Align align) {
