@@ -134,16 +134,15 @@ public class MainWindow {
 
         applicationWindow.setChild(mainBox);
 
-        DockWindow dockWindow = new DockWindow(applicationWindow, false);
+        DockWindow dockWindow = new DockWindow(applicationWindow);
         LayersDockPanel layersDockPanel = new LayersDockPanel();
         layersDockPanel.setCanvas(canvas);
         dockWindow.addDockPanel(layersDockPanel);
-
-        DockWindow dockWindow1 = new DockWindow(applicationWindow, false);
-        dockWindow1.addDockPanel(new SimpleDockPanel());
-
-        dockHandler.splitWidget(canvasArea.getMainWidgetBox(), dockWindow.getMainWidgetBox(), PositionType.BOTTOM);
-        dockHandler.splitWidget(dockWindow.getMainWidgetBox(), dockWindow1.getMainWidgetBox(), PositionType.RIGHT);
+        dockWindow.addDockPanel(new SimpleDockPanel());
+        dockWindow.addDockPanel(new SimpleDockPanel());
+        dockWindow.addDockPanel(new SimpleDockPanel());
+        dockWindow.addDockPanel(new SimpleDockPanel());
+        dockWindow.addDockPanel(new SimpleDockPanel());
 
         mainWindowViewActions.create();
         mainWindowViewActions.createNotify();

@@ -1,9 +1,8 @@
 package dev.maxbogomol.paw_paint.gui.window.dock_window;
 
-import dev.maxbogomol.paw_paint.gui.window.MainWindow;
-import dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel.IDockPanel;
 import dev.maxbogomol.paw_paint.gui.util.GuiUtil;
 import dev.maxbogomol.paw_paint.gui.widget.DockTabButton;
+import dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel.IDockPanel;
 import org.gnome.gdk.ContentProvider;
 import org.gnome.gdk.Drag;
 import org.gnome.gdk.DragAction;
@@ -17,7 +16,6 @@ import org.gnome.pango.EllipsizeMode;
 import org.javagi.glib.types.VariantTypes;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class DockWindow {
@@ -547,35 +545,32 @@ public class DockWindow {
     }
 
     private boolean onTabDrop(Value value, double x, double y) {
-        if (value != null) {
-            if (value.getObject() instanceof DockTabButton tabButton) {
-                DockWindow dockWindow = tabButton.getDockWindow();
-                IDockPanel dockPanel = tabButton.getDockPanel();
-                int width = tabsBarBox.getWidth();
-                int height = tabsBarBox.getHeight();
-                int size = getDockPanels().size();
-                boolean add = true;
+        if (value != null && value.getObject() instanceof DockTabButton tabButton) {
+            DockWindow dockWindow = tabButton.getDockWindow();
+            IDockPanel dockPanel = tabButton.getDockPanel();
+            int width = tabsBarBox.getWidth();
+            int height = tabsBarBox.getHeight();
+            int size = getDockPanels().size();
+            boolean add = true;
 
-                double pos = (tabsBarBox.getOrientation() == Orientation.HORIZONTAL) ? x : y;
-                double posTotal = (tabsBarBox.getOrientation() == Orientation.HORIZONTAL) ? width : height;
-                int index = (posTotal > 0) ? (int) Math.round(pos / posTotal * size) : 0;
-                index = Math.clamp(index, 0, size);
+            double pos = (tabsBarBox.getOrientation() == Orientation.HORIZONTAL) ? x : y;
+            double posTotal = (tabsBarBox.getOrientation() == Orientation.HORIZONTAL) ? width : height;
+            int index = (posTotal > 0) ? (int) Math.round(pos / posTotal * size) : 0;
+            index = Math.clamp(index, 0, size - 1);
 
-                if (dockWindow == this) {
-                    int oldIndex = dockPanels.indexOf(dockPanel);
-                    if (oldIndex < index) index--;
-                    index = Math.clamp(index, 0, dockPanels.size() - 1);
-
-                    if (dockPanels.size() == 1) add = false;
+            if (dockWindow == this) {
+                int oldIndex = dockPanels.indexOf(dockPanel);
+                if (oldIndex == index || dockPanels.size() == 1) {
+                    add = false;
                 }
-
-                if (add) {
-                    dockWindow.removeDockPanel(dockPanel);
-                    addDockPanel(dockPanel, index);
-                    setActiveDockPanel(dockPanel);
-                }
-                return true;
             }
+
+            if (add) {
+                dockWindow.removeDockPanel(dockPanel);
+                addDockPanel(dockPanel, index);
+                setActiveDockPanel(dockPanel);
+            }
+            return true;
         }
         return false;
     }
