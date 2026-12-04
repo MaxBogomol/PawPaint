@@ -32,6 +32,7 @@ public class ResizableBox extends Box {
         Separator secondSeparator = new Separator(GuiUtil.oppositeOrientation(orientation));
 
         handleBox = new Box(orientation, HANDLE_SIZE);
+        handleBox.addCssClass("background");
         handleBox.append(firstSeparator);
         handleBox.append(secondSeparator);
 

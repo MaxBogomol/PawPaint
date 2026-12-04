@@ -98,6 +98,8 @@ public class CanvasArea {
 
         drawingArea.setDrawFunc(this::setDrawingAreaDrawFunction);
 
+        drawingArea.onResize(this::onResize);
+
         GestureDrag gestureDrag = new GestureDrag();
         gestureDrag.setButton(Gdk.BUTTON_MIDDLE);
         gestureDrag.setExclusive(true);
@@ -396,6 +398,10 @@ public class CanvasArea {
             if (showDragRotatingAnchorPoints && isDragRotating) drawDragAnchorPoints(cr, centerX, centerY, true);
             if (showTouchAnchorPoints && isTouchMoving) drawTouchAnchorPoints(cr);
         }
+    }
+
+    private void onResize(int width, int height) {
+        clampCanvasOffset();
     }
 
     private void onCanvasDragBegin(GestureDrag gestureDrag, double startX, double startY) {
