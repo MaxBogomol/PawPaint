@@ -49,12 +49,15 @@ public class DockWindow {
     private final Separator mainSeparator;
 
     private Menu settingsPositionMenu;
+    private Menu dockPanelCurrentMenu;
+    private Menu dockPanelListMenu;
 
     private SimpleAction settingsPositionAction;
     private SimpleAction headerBarShowAction;
     private SimpleAction barPositionAction;
     private SimpleAction barAlignAction;
     private SimpleAction dockPanelsAnimationAction;
+    private SimpleAction selectDockPanelAction;
 
     private PositionType barPosition = PositionType.TOP;
 
@@ -186,21 +189,30 @@ public class DockWindow {
         barAlignMenu.append("End", "menu.bar-align::end");
         barMenu.appendSection("Align", barAlignMenu);
 
-        //Dock-panels
-        Menu dockPanelsMenu = new Menu();
+        //Workspace
+        Menu workspaceMenu = new Menu();
 
         Menu dockPanelsAnimationMenu = new Menu();
         dockPanelsAnimationMenu.append("None", "menu.dock-panels-animation::none");
         dockPanelsAnimationMenu.append("Fade", "menu.dock-panels-animation::fade");
         dockPanelsAnimationMenu.append("Left-Right", "menu.dock-panels-animation::left-right");
         dockPanelsAnimationMenu.append("Up-Down", "menu.dock-panels-animation::up-down");
+        workspaceMenu.appendSection("Animation", dockPanelsAnimationMenu);
 
-        dockPanelsMenu.appendSubmenu("Animation", dockPanelsAnimationMenu);
+        //Dock-panels
+        Menu dockPanelsMenu = new Menu();
+
+        dockPanelCurrentMenu = new Menu();
+        dockPanelsMenu.appendSection(null, dockPanelCurrentMenu);
+
+        dockPanelListMenu = new Menu();
+        dockPanelsMenu.appendSection(null, dockPanelListMenu);
 
         //Main
         mainMenu.appendSubmenu("Menu", menuMenu);
         if (!isWindow) mainMenu.appendSubmenu("Header",  headerBarMenu);
         mainMenu.appendSubmenu("Bar", barMenu);
+        mainMenu.appendSubmenu("Workspace", workspaceMenu);
         mainMenu.appendSubmenu("Dock-panels", dockPanelsMenu);
 
         popoverMenu.setMenuModel(mainMenu);
@@ -214,6 +226,24 @@ public class DockWindow {
         if (header) settingsPositionMenu.append("Header", "menu.settings-position::header");
     }
 
+    private void setupDockPanelCurrentMenu() {
+        dockPanelCurrentMenu.removeAll();
+        if (activeDockPanel.getMenu() == null) {
+            dockPanelCurrentMenu.append(activeDockPanel.getTitle(), "menu.null");
+        } else {
+            dockPanelCurrentMenu.appendSubmenu(activeDockPanel.getTitle(), activeDockPanel.getMenu());
+        }
+    }
+
+    private void setupDockPanelListMenu() {
+        dockPanelListMenu.removeAll();
+        int i = 0;
+        for (IDockPanel dockPanel : dockPanels) {
+            dockPanelListMenu.append(dockPanel.getTitle(), "menu.select-dock-panel(" + i + ")");
+            i++;
+        }
+    }
+
     private void createSettingsMenuActions() {
         settingsPositionAction = SimpleAction.stateful("settings-position", VariantTypes.STRING, Variant.string("end"));
         settingsPositionAction.onChangeState(this::setSettingsPosition);
@@ -222,13 +252,16 @@ public class DockWindow {
         headerBarShowAction.onChangeState(this::setHeaderBarShow);
 
         barPositionAction = SimpleAction.stateful("bar-position", VariantTypes.STRING, Variant.string("top"));
-        barPositionAction.onChangeState(this::setBarPositionShow);
+        barPositionAction.onChangeState(this::setBarPosition);
 
         barAlignAction = SimpleAction.stateful("bar-align", VariantTypes.STRING, Variant.string("start"));
-        barAlignAction.onChangeState(this::setBarAlignShow);
+        barAlignAction.onChangeState(this::setBarAlign);
 
         dockPanelsAnimationAction = SimpleAction.stateful("dock-panels-animation", VariantTypes.STRING, Variant.string("left-right"));
-        dockPanelsAnimationAction.onChangeState(this::setDockPanelsAnimationShow);
+        dockPanelsAnimationAction.onChangeState(this::setDockPanelsAnimation);
+
+        selectDockPanelAction = SimpleAction.stateful("select-dock-panel", VariantTypes.INT32, Variant.int32(0));
+        selectDockPanelAction.onChangeState(this::setSelectDockPanel);
 
         SimpleActionGroup actionGroup = new SimpleActionGroup();
         actionGroup.addAction(settingsPositionAction);
@@ -236,6 +269,7 @@ public class DockWindow {
         actionGroup.addAction(barPositionAction);
         actionGroup.addAction(barAlignAction);
         actionGroup.addAction(dockPanelsAnimationAction);
+        actionGroup.addAction(selectDockPanelAction);
 
         settingsButton.insertActionGroup("menu", actionGroup);
     }
@@ -379,6 +413,10 @@ public class DockWindow {
         icon.setIconName(dockPanel.getIcon());
         mainStack.setVisibleChild(dockPanel.getWidget());
         setTitle(dockPanel.getTitle());
+
+        int index = dockPanels.indexOf(dockPanel);
+        if (index != -1) selectDockPanelAction.setState(Variant.int32(index));
+        setupDockPanelCurrentMenu();
     }
 
     public void addDockPanel(IDockPanel dockPanel) {
@@ -387,7 +425,10 @@ public class DockWindow {
 
         createTab(dockPanel);
 
-        if (empty) setActiveDockPanel(dockPanel);
+        if (empty) {
+            setActiveDockPanel(dockPanel);
+            setupDockPanelListMenu();
+        }
     }
 
     public void addDockPanel(IDockPanel dockPanel, int index) {
@@ -400,7 +441,10 @@ public class DockWindow {
             recreateTabs();
         }
 
-        if (empty) setActiveDockPanel(dockPanel);
+        if (empty) {
+            setActiveDockPanel(dockPanel);
+            setupDockPanelListMenu();
+        }
     }
 
     public void removeDockPanel(IDockPanel dockPanel) {
@@ -471,6 +515,8 @@ public class DockWindow {
         for (IDockPanel dockPanel : dockPanels) {
             createTab(dockPanel);
         }
+
+        setupDockPanelListMenu();
     }
 
     private void onTabClicked(IDockPanel dockPanel) {
@@ -584,7 +630,7 @@ public class DockWindow {
         }
     }
 
-    private void setBarPositionShow(Variant value) {
+    private void setBarPosition(Variant value) {
         if (value != null) {
             String state = value.getString(null);
             barPositionAction.setState(Variant.string(state));
@@ -614,7 +660,7 @@ public class DockWindow {
         }
     }
 
-    private void setBarAlignShow(Variant value) {
+    private void setBarAlign(Variant value) {
         if (value != null) {
             String state = value.getString(null);
             barAlignAction.setState(Variant.string(state));
@@ -638,7 +684,7 @@ public class DockWindow {
         }
     }
 
-    private void setDockPanelsAnimationShow(Variant value) {
+    private void setDockPanelsAnimation(Variant value) {
         if (value != null) {
             String state = value.getString(null);
             dockPanelsAnimationAction.setState(Variant.string(state));
@@ -663,6 +709,18 @@ public class DockWindow {
             }
 
             setupDockPanelsAnimation();
+        }
+    }
+
+    private void setSelectDockPanel(Variant value) {
+        if (value != null) {
+            int state = value.getInt32();
+            selectDockPanelAction.setState(Variant.int32(state));
+
+            IDockPanel dockPanel = dockPanels.get(state);
+            if (dockPanel != null) {
+                setActiveDockPanel(dockPanel);
+            }
         }
     }
 }

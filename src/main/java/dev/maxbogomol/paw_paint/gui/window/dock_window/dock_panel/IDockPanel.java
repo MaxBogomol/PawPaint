@@ -1,5 +1,6 @@
 package dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel;
 
+import org.gnome.gio.Menu;
 import org.gnome.gtk.Widget;
 
 public interface IDockPanel {
@@ -13,4 +14,8 @@ public interface IDockPanel {
     }
 
     Widget getWidget();
+
+    default Menu getMenu() {
+        return null;
+    }
 }
