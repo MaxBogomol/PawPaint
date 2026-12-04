@@ -1,5 +1,6 @@
 package dev.maxbogomol.paw_paint.gui.window.dock_window;
 
+import dev.maxbogomol.paw_paint.gui.window.MainWindow;
 import dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel.IDockPanel;
 import dev.maxbogomol.paw_paint.gui.util.GuiUtil;
 import dev.maxbogomol.paw_paint.gui.widget.DockTabButton;
@@ -48,6 +49,12 @@ public class DockWindow {
     private final Separator mainSeparator;
 
     private Menu settingsPositionMenu;
+
+    private SimpleAction settingsPositionAction;
+    private SimpleAction headerBarShowAction;
+    private SimpleAction barPositionAction;
+    private SimpleAction barAlignAction;
+    private SimpleAction dockPanelsAnimationAction;
 
     private PositionType barPosition = PositionType.TOP;
 
@@ -189,7 +196,6 @@ public class DockWindow {
         dockPanelsAnimationMenu.append("Up-Down", "menu.dock-panels-animation::up-down");
 
         dockPanelsMenu.appendSubmenu("Animation", dockPanelsAnimationMenu);
-        dockPanelsMenu.append("Reverse", "menu.dock-panels-reverse");
 
         //Main
         mainMenu.appendSubmenu("Menu", menuMenu);
@@ -209,159 +215,29 @@ public class DockWindow {
     }
 
     private void createSettingsMenuActions() {
-        SimpleAction settingsPositionAction = SimpleAction.stateful("settings-position", VariantTypes.STRING, Variant.string("end"));
-        settingsPositionAction.onChangeState(value -> {
-            if (value != null) {
-                String state = value.getString(null);
-                settingsPositionAction.setState(Variant.string(state));
+        settingsPositionAction = SimpleAction.stateful("settings-position", VariantTypes.STRING, Variant.string("end"));
+        settingsPositionAction.onChangeState(this::setSettingsPosition);
 
-                switch (state) {
-                    case "start": {
-                        settingsPosition = Align.START;
-                        break;
-                    }
-                    case "end": {
-                        settingsPosition = Align.END;
-                        break;
-                    }
-                    case "header": {
-                        settingsPosition = Align.CENTER;
-                        break;
-                    }
-                }
+        headerBarShowAction = SimpleAction.stateful("header-show", VariantTypes.STRING, Variant.string("hide"));
+        headerBarShowAction.onChangeState(this::setHeaderBarShow);
 
-                setupSettingsPosition();
-            }
-        });
+        barPositionAction = SimpleAction.stateful("bar-position", VariantTypes.STRING, Variant.string("top"));
+        barPositionAction.onChangeState(this::setBarPositionShow);
 
-        SimpleAction headerBarShowAction = SimpleAction.stateful("header-show", VariantTypes.STRING, Variant.string("hide"));
-        headerBarShowAction.onChangeState(value -> {
-            if (value != null) {
-                String state = value.getString(null);
-                headerBarShowAction.setState(Variant.string(state));
+        barAlignAction = SimpleAction.stateful("bar-align", VariantTypes.STRING, Variant.string("start"));
+        barAlignAction.onChangeState(this::setBarAlignShow);
 
-                switch (state) {
-                    case "show": {
-                        headerBarShow = true;
-                        break;
-                    }
-                    case "hide": {
-                        headerBarShow = false;
-                        if (settingsPosition == Align.CENTER) {
-                            settingsPosition = Align.END;
-                            settingsPositionAction.setState(Variant.string("end"));
-                            setupSettingsPosition();
-                        }
-                        break;
-                    }
-                }
+        dockPanelsAnimationAction = SimpleAction.stateful("dock-panels-animation", VariantTypes.STRING, Variant.string("left-right"));
+        dockPanelsAnimationAction.onChangeState(this::setDockPanelsAnimationShow);
 
-                setupSettingsPositionMenu(headerBarShow);
-                setupHeaderBarShow();
-            }
-        });
+        SimpleActionGroup actionGroup = new SimpleActionGroup();
+        actionGroup.addAction(settingsPositionAction);
+        actionGroup.addAction(headerBarShowAction);
+        actionGroup.addAction(barPositionAction);
+        actionGroup.addAction(barAlignAction);
+        actionGroup.addAction(dockPanelsAnimationAction);
 
-        SimpleAction barPositionAction = SimpleAction.stateful("bar-position", VariantTypes.STRING, Variant.string("top"));
-        barPositionAction.onChangeState(value -> {
-            if (value != null) {
-                String state = value.getString(null);
-                barPositionAction.setState(Variant.string(state));
-
-                switch (state) {
-                    case "left": {
-                        barPosition = PositionType.LEFT;
-                        break;
-                    }
-                    case "right": {
-                        barPosition = PositionType.RIGHT;
-                        break;
-                    }
-                    case "top": {
-                        barPosition = PositionType.TOP;
-                        break;
-                    }
-                    case "bottom": {
-                        barPosition = PositionType.BOTTOM;
-                        break;
-                    }
-                }
-
-                applyBarPosition();
-                setupBarOrientation();
-                setupBarBoxPosition();
-            }
-        });
-
-        SimpleAction barAlignAction = SimpleAction.stateful("bar-align", VariantTypes.STRING, Variant.string("start"));
-        barAlignAction.onChangeState(value -> {
-            if (value != null) {
-                String state = value.getString(null);
-                barAlignAction.setState(Variant.string(state));
-
-                switch (state) {
-                    case "start": {
-                        barAlign = Align.START;
-                        break;
-                    }
-                    case "center": {
-                        barAlign = Align.CENTER;
-                        break;
-                    }
-                    case "end": {
-                        barAlign = Align.END;
-                        break;
-                    }
-                }
-
-                setupBarOrientation();
-            }
-        });
-
-        SimpleAction dockPanelsAnimationAction = SimpleAction.stateful("dock-panels-animation", VariantTypes.STRING, Variant.string("left-right"));
-        dockPanelsAnimationAction.onChangeState(value -> {
-            if (value != null) {
-                String state = value.getString(null);
-                dockPanelsAnimationAction.setState(Variant.string(state));
-
-                switch (state) {
-                    case "none": {
-                        dockPanelsAnimation = StackTransitionType.NONE;
-                        break;
-                    }
-                    case "fade": {
-                        dockPanelsAnimation = StackTransitionType.CROSSFADE;
-                        break;
-                    }
-                    case "left-right": {
-                        dockPanelsAnimation = StackTransitionType.SLIDE_LEFT_RIGHT;
-                        break;
-                    }
-                    case "up-down": {
-                        dockPanelsAnimation = StackTransitionType.SLIDE_UP_DOWN;
-                        break;
-                    }
-                }
-
-                setupDockPanelsAnimation();
-            }
-        });
-
-        SimpleAction dockPanelsReverseAction = new SimpleAction("dock-panels-reverse", null);
-        dockPanelsReverseAction.onActivate(parameter -> {
-            Collections.reverse(dockPanels);
-            recreateTabs();
-            setActiveDockPanel(dockPanels.getFirst());
-        });
-
-        SimpleActionGroup customGroup = new SimpleActionGroup();
-        customGroup.addAction(settingsPositionAction);
-        customGroup.addAction(headerBarShowAction);
-        customGroup.addAction(barPositionAction);
-        customGroup.addAction(barAlignAction);
-        customGroup.addAction(dockPanelsAnimationAction);
-        customGroup.addAction(dockPanelsReverseAction);
-
-        settingsButton.insertActionGroup("menu", customGroup);
+        settingsButton.insertActionGroup("menu", actionGroup);
     }
 
     private void setupSettingsPosition(Align align) {
@@ -656,5 +532,137 @@ public class DockWindow {
             }
         }
         return false;
+    }
+
+    private void setSettingsPosition(Variant value) {
+        if (value != null) {
+            String state = value.getString(null);
+            settingsPositionAction.setState(Variant.string(state));
+
+            switch (state) {
+                case "start": {
+                    settingsPosition = Align.START;
+                    break;
+                }
+                case "end": {
+                    settingsPosition = Align.END;
+                    break;
+                }
+                case "header": {
+                    settingsPosition = Align.CENTER;
+                    break;
+                }
+            }
+
+            setupSettingsPosition();
+        }
+    }
+
+    private void setHeaderBarShow(Variant value) {
+        if (value != null) {
+            String state = value.getString(null);
+            headerBarShowAction.setState(Variant.string(state));
+
+            switch (state) {
+                case "show": {
+                    headerBarShow = true;
+                    break;
+                }
+                case "hide": {
+                    headerBarShow = false;
+                    if (settingsPosition == Align.CENTER) {
+                        settingsPosition = Align.END;
+                        settingsPositionAction.setState(Variant.string("end"));
+                        setupSettingsPosition();
+                    }
+                    break;
+                }
+            }
+
+            setupSettingsPositionMenu(headerBarShow);
+            setupHeaderBarShow();
+        }
+    }
+
+    private void setBarPositionShow(Variant value) {
+        if (value != null) {
+            String state = value.getString(null);
+            barPositionAction.setState(Variant.string(state));
+
+            switch (state) {
+                case "left": {
+                    barPosition = PositionType.LEFT;
+                    break;
+                }
+                case "right": {
+                    barPosition = PositionType.RIGHT;
+                    break;
+                }
+                case "top": {
+                    barPosition = PositionType.TOP;
+                    break;
+                }
+                case "bottom": {
+                    barPosition = PositionType.BOTTOM;
+                    break;
+                }
+            }
+
+            applyBarPosition();
+            setupBarOrientation();
+            setupBarBoxPosition();
+        }
+    }
+
+    private void setBarAlignShow(Variant value) {
+        if (value != null) {
+            String state = value.getString(null);
+            barAlignAction.setState(Variant.string(state));
+
+            switch (state) {
+                case "start": {
+                    barAlign = Align.START;
+                    break;
+                }
+                case "center": {
+                    barAlign = Align.CENTER;
+                    break;
+                }
+                case "end": {
+                    barAlign = Align.END;
+                    break;
+                }
+            }
+
+            setupBarOrientation();
+        }
+    }
+
+    private void setDockPanelsAnimationShow(Variant value) {
+        if (value != null) {
+            String state = value.getString(null);
+            dockPanelsAnimationAction.setState(Variant.string(state));
+
+            switch (state) {
+                case "none": {
+                    dockPanelsAnimation = StackTransitionType.NONE;
+                    break;
+                }
+                case "fade": {
+                    dockPanelsAnimation = StackTransitionType.CROSSFADE;
+                    break;
+                }
+                case "left-right": {
+                    dockPanelsAnimation = StackTransitionType.SLIDE_LEFT_RIGHT;
+                    break;
+                }
+                case "up-down": {
+                    dockPanelsAnimation = StackTransitionType.SLIDE_UP_DOWN;
+                    break;
+                }
+            }
+
+            setupDockPanelsAnimation();
+        }
     }
 }

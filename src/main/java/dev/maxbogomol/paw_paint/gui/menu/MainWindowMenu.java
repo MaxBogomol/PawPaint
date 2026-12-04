@@ -60,10 +60,12 @@ public class MainWindowMenu {
 
         Menu mainMenu = new Menu();
 
+        //Window
         Menu windowMainMenu = new Menu();
         windowMainMenu.append("Fullscreen", "win.toggle-fullscreen");
         windowMainMenu.append("Transparent", "win.window-transparent");
 
+        //Menu bar
         Menu menuBarMenu = new Menu();
 
         Menu menuBarPositionMenu = new Menu();
@@ -79,17 +81,21 @@ public class MainWindowMenu {
 
         mainMenu.appendSection("Window", windowMainMenu);
 
+        //Canvas
         Menu canvasMainMenu = new Menu();
 
+        //View
         Menu viewMenu = new Menu();
         viewMenu.append("Reset View", "win.canvas-reset-view");
         Menu viewCanvasMenu = new Menu();
         viewCanvasMenu.append("Show All", "win.canvas-show-all");
         viewMenu.appendSection(null, viewCanvasMenu);
 
+        //Position
         Menu positionMenu = new Menu();
         positionMenu.append("Reset Position", "win.canvas-reset-position");
 
+        //Zoom
         Menu zoomMenu = new Menu();
         zoomMenu.append("Reset Zoom", "win.canvas-zoom-reset");
         Menu zoomFreeMenu = new Menu();
@@ -116,6 +122,7 @@ public class MainWindowMenu {
         zoomSetMenu.append("Set Zoom", "win.canvas-zoom-set");
         zoomMenu.appendSection(null, zoomSetMenu);
 
+        //Rotation
         Menu rotationMenu = new Menu();
         rotationMenu.append("Reset Rotation", "win.canvas-rotation-reset");
         Menu rotationFreeMenu = new Menu();
@@ -138,6 +145,7 @@ public class MainWindowMenu {
         rotationSettingsMenu.append("Snap Rotation on Touch", "win.canvas-touch-rotation-snap");
         rotationMenu.appendSection(null, rotationSettingsMenu);
 
+        //Flip
         Menu flipMenu = new Menu();
         flipMenu.append("Reset Flip", "win.canvas-flip-reset");
         Menu flipSimpleMenu = new Menu();
@@ -145,6 +153,7 @@ public class MainWindowMenu {
         flipSimpleMenu.append("Flip Vertical", "win.canvas-flip-vertical");
         flipMenu.appendSection(null, flipSimpleMenu);
 
+        //Tiles
         Menu tilesMenu = new Menu();
         tilesMenu.append("Show Tiles", "win.canvas-show-tiles");
         Menu tilesFixedMenu = new Menu();
@@ -170,6 +179,7 @@ public class MainWindowMenu {
         tilesSetMenu.append("Set Tiles", "win.canvas-tiles-set");
         tilesMenu.appendSection(null, tilesSetMenu);
 
+        //Grid
         Menu gridMenu = new Menu();
         gridMenu.append("Show Grid", "win.canvas-show-grid");
         gridMenu.append("Bold Lines", "win.canvas-grid-bold-lines");
@@ -185,6 +195,7 @@ public class MainWindowMenu {
         gridSetMenu.append("Set Grid", "win.canvas-grid-set");
         gridMenu.appendSection(null, gridSetMenu);
 
+        //Anchor points
         Menu anchorPointsMenu = new Menu();
         anchorPointsMenu.append("Show Anchor Points", "win.canvas-show-anchor-points");
         anchorPointsMenu.append("Drag Moving", "win.canvas-anchor-points-drag-moving");

@@ -9,6 +9,7 @@ import org.gnome.gtk.ApplicationWindow;
 import org.javagi.glib.types.VariantTypes;
 
 public class MainWindowActions {
+    private final MainWindow mainWindow;
 
     private SimpleAction fullscreenAction;
     private SimpleAction transparentWindowAction;
@@ -33,30 +34,34 @@ public class MainWindowActions {
     private SimpleAction canvasShowDragRotatingAnchorPointsAction;
     private SimpleAction canvasShowTouchAnchorPointsAction;
 
-    public void create(MainWindow mainWindow) {
+    public MainWindowActions(MainWindow mainWindow) {
+        this.mainWindow = mainWindow;
+    }
+
+    public void create() {
         PawPaint pawPaint = PawPaint.getInstance();
         Application application = pawPaint.getApplication();
         ApplicationWindow applicationWindow = mainWindow.getApplicationWindow();
 
         //Window
         fullscreenAction = SimpleAction.stateful("toggle-fullscreen", null, Variant.boolean_(false));
-        fullscreenAction.onChangeState(value -> toggleFullscreen(value, mainWindow));
+        fullscreenAction.onChangeState(this::toggleFullscreen);
 
         transparentWindowAction = SimpleAction.stateful("window-transparent", null, Variant.boolean_(false));
-        transparentWindowAction.onChangeState(value -> toggleTransparentWindow(value, mainWindow));
+        transparentWindowAction.onChangeState(this::toggleTransparentWindow);
 
         //Menu
         windowMenuPositionAction = SimpleAction.stateful("window-menu-position", VariantTypes.STRING, Variant.string("header"));
-        windowMenuPositionAction.onChangeState(value -> setWindowMenuPosition(value, mainWindow));
+        windowMenuPositionAction.onChangeState(this::setWindowMenuPosition);
 
         windowMenuStyleAction = SimpleAction.stateful("window-menu-style", VariantTypes.STRING, Variant.string("icons"));
-        windowMenuStyleAction.onChangeState(value -> setWindowMenuStyle(value, mainWindow));
+        windowMenuStyleAction.onChangeState(this::setWindowMenuStyle);
 
         //Canvas
         registerAction(applicationWindow, "canvas-reset-view", () -> resetView(mainWindow));
 
         canvasShowAllAction = SimpleAction.stateful("canvas-show-all", null, Variant.boolean_(false));
-        canvasShowAllAction.onChangeState(value -> toggleShowAll(value, mainWindow));
+        canvasShowAllAction.onChangeState(this::toggleShowAll);
 
         //Position
         registerAction(applicationWindow, "canvas-reset-position", () -> mainWindow.getCanvasArea().resetPosition());
@@ -79,7 +84,7 @@ public class MainWindowActions {
         registerAction(applicationWindow, "canvas-zoom-set-1-to-16", () -> mainWindow.getCanvasArea().setZoom(0.0625f));
 
         canvasTouchRotationSnapAction = SimpleAction.stateful("canvas-touch-rotation-snap", null, Variant.boolean_(true));
-        canvasTouchRotationSnapAction.onChangeState(value -> toggleTouchRotationSnap(value, mainWindow));
+        canvasTouchRotationSnapAction.onChangeState(this::toggleTouchRotationSnap);
         applicationWindow.addAction(canvasTouchRotationSnapAction);
 
         //Rotation
@@ -98,14 +103,14 @@ public class MainWindowActions {
         registerAction(applicationWindow, "canvas-flip-reset", () -> resetFlip(mainWindow));
 
         canvasFlipHorizontalAction = SimpleAction.stateful("canvas-flip-horizontal", null, Variant.boolean_(false));
-        canvasFlipHorizontalAction.onChangeState(value -> toggleFlipHorizontal(value, mainWindow));
+        canvasFlipHorizontalAction.onChangeState(this::toggleFlipHorizontal);
 
         canvasFlipVerticalAction = SimpleAction.stateful("canvas-flip-vertical", null, Variant.boolean_(false));
-        canvasFlipVerticalAction.onChangeState(value -> toggleFlipVertical(value, mainWindow));
+        canvasFlipVerticalAction.onChangeState(this::toggleFlipVertical);
 
         //Tiles
         canvasShowTilesAction = SimpleAction.stateful("canvas-show-tiles", null, Variant.boolean_(false));
-        canvasShowTilesAction.onChangeState(value -> toggleShowTiles(value, mainWindow));
+        canvasShowTilesAction.onChangeState(this::toggleShowTiles);
 
         registerAction(applicationWindow, "canvas-tiles-set-1x1", () -> setTileSteps(mainWindow, 0, 0));
         registerAction(applicationWindow, "canvas-tiles-set-3x3", () -> setTileSteps(mainWindow, 1, 1));
@@ -123,10 +128,10 @@ public class MainWindowActions {
 
         //Grid
         canvasShowGridAction = SimpleAction.stateful("canvas-show-grid", null, Variant.boolean_(false));
-        canvasShowGridAction.onChangeState(value -> toggleShowGrid(value, mainWindow));
+        canvasShowGridAction.onChangeState(this::toggleShowGrid);
 
         canvasBoldGridLinesAction = SimpleAction.stateful("canvas-grid-bold-lines", null, Variant.boolean_(false));
-        canvasBoldGridLinesAction.onChangeState(value -> toggleBoldGridLines(value, mainWindow));
+        canvasBoldGridLinesAction.onChangeState(this::toggleBoldGridLines);
 
         registerAction(applicationWindow, "canvas-grid-set-1x1", () -> setGridSteps(mainWindow, 1, 1));
         registerAction(applicationWindow, "canvas-grid-set-8x8", () -> setGridSteps(mainWindow, 8, 8));
@@ -137,16 +142,16 @@ public class MainWindowActions {
 
         //Anchor Points
         canvasShowAnchorPointsAction = SimpleAction.stateful("canvas-show-anchor-points", null, Variant.boolean_(true));
-        canvasShowAnchorPointsAction.onChangeState(value -> toggleShowAnchorPoints(value, mainWindow));
+        canvasShowAnchorPointsAction.onChangeState(this::toggleShowAnchorPoints);
 
         canvasShowDragMovingAnchorPointsAction = SimpleAction.stateful("canvas-anchor-points-drag-moving", null, Variant.boolean_(true));
-        canvasShowDragMovingAnchorPointsAction.onChangeState(value -> toggleShowDragMovingAnchorPoints(value, mainWindow));
+        canvasShowDragMovingAnchorPointsAction.onChangeState(this::toggleShowDragMovingAnchorPoints);
 
         canvasShowDragRotatingAnchorPointsAction = SimpleAction.stateful("canvas-anchor-points-drag-rotating", null, Variant.boolean_(true));
-        canvasShowDragRotatingAnchorPointsAction.onChangeState(value -> toggleShowDragRotatingAnchorPoints(value, mainWindow));
+        canvasShowDragRotatingAnchorPointsAction.onChangeState(this::toggleShowDragRotatingAnchorPoints);
 
         canvasShowTouchAnchorPointsAction = SimpleAction.stateful("canvas-anchor-points-touch", null, Variant.boolean_(true));
-        canvasShowTouchAnchorPointsAction.onChangeState(value -> toggleShowTouchAnchorPoints(value, mainWindow));
+        canvasShowTouchAnchorPointsAction.onChangeState(this::toggleShowTouchAnchorPoints);
 
         applicationWindow.addAction(fullscreenAction);
         applicationWindow.addAction(transparentWindowAction);
@@ -173,7 +178,7 @@ public class MainWindowActions {
             windowMenuPositionAction.setEnabled(!isFullscreen);
 
             if (!isFullscreen) {
-                setWindowMenuPosition(windowMenuPositionAction.getState(), mainWindow);
+                setWindowMenuPosition(windowMenuPositionAction.getState());
             } else {
                 mainWindow.setMenuWindowMode();
             }
@@ -188,7 +193,7 @@ public class MainWindowActions {
         applicationWindow.addAction(action);
     }
 
-    private void toggleFullscreen(Variant value, MainWindow mainWindow) {
+    private void toggleFullscreen(Variant value) {
         if (value != null) {
             boolean isFullscreen = value.getBoolean();
             fullscreenAction.setState(value);
@@ -201,7 +206,7 @@ public class MainWindowActions {
         }
     }
 
-    private void toggleTransparentWindow(Variant value, MainWindow mainWindow) {
+    private void toggleTransparentWindow(Variant value) {
         if (value != null) {
             boolean isTransparent = value.getBoolean();
             transparentWindowAction.setState(value);
@@ -216,7 +221,7 @@ public class MainWindowActions {
         }
     }
 
-    private void setWindowMenuPosition(Variant value, MainWindow mainWindow) {
+    private void setWindowMenuPosition(Variant value) {
         if (value != null) {
             String state = value.getString(null);
             windowMenuPositionAction.setState(Variant.string(state));
@@ -234,7 +239,7 @@ public class MainWindowActions {
         }
     }
 
-    private void setWindowMenuStyle(Variant value, MainWindow mainWindow) {
+    private void setWindowMenuStyle(Variant value) {
         if (value != null) {
             String state = value.getString(null);
             windowMenuStyleAction.setState(Variant.string(state));
@@ -252,7 +257,7 @@ public class MainWindowActions {
         }
     }
 
-    private void toggleShowAll(Variant value, MainWindow mainWindow) {
+    private void toggleShowAll(Variant value) {
         if (value != null) {
             boolean state = value.getBoolean();
             canvasShowAllAction.setState(value);
@@ -265,7 +270,7 @@ public class MainWindowActions {
         resetFlip(mainWindow);
     }
 
-    private void toggleTouchRotationSnap(Variant value, MainWindow mainWindow) {
+    private void toggleTouchRotationSnap(Variant value) {
         if (value != null) {
             boolean state = value.getBoolean();
             canvasTouchRotationSnapAction.setState(value);
@@ -279,7 +284,7 @@ public class MainWindowActions {
         mainWindow.getCanvasArea().resetFlip();
     }
 
-    private void toggleFlipHorizontal(Variant value, MainWindow mainWindow) {
+    private void toggleFlipHorizontal(Variant value) {
         if (value != null) {
             boolean state = value.getBoolean();
             canvasFlipHorizontalAction.setState(value);
@@ -287,7 +292,7 @@ public class MainWindowActions {
         }
     }
 
-    private void toggleFlipVertical(Variant value, MainWindow mainWindow) {
+    private void toggleFlipVertical(Variant value) {
         if (value != null) {
             boolean state = value.getBoolean();
             canvasFlipVerticalAction.setState(value);
@@ -295,7 +300,7 @@ public class MainWindowActions {
         }
     }
 
-    private void toggleShowTiles(Variant value, MainWindow mainWindow) {
+    private void toggleShowTiles(Variant value) {
         if (value != null) {
             boolean state = value.getBoolean();
             canvasShowTilesAction.setState(value);
@@ -309,7 +314,7 @@ public class MainWindowActions {
         mainWindow.getCanvasArea().setTileSteps(stepX, stepY);
     }
 
-    private void toggleShowGrid(Variant value, MainWindow mainWindow) {
+    private void toggleShowGrid(Variant value) {
         if (value != null) {
             boolean state = value.getBoolean();
             canvasShowGridAction.setState(value);
@@ -317,7 +322,7 @@ public class MainWindowActions {
         }
     }
 
-    private void toggleBoldGridLines(Variant value, MainWindow mainWindow) {
+    private void toggleBoldGridLines(Variant value) {
         if (value != null) {
             boolean state = value.getBoolean();
             canvasBoldGridLinesAction.setState(value);
@@ -331,7 +336,7 @@ public class MainWindowActions {
         mainWindow.getCanvasArea().setGridSteps(stepX, stepY);
     }
 
-    private void toggleShowAnchorPoints(Variant value, MainWindow mainWindow) {
+    private void toggleShowAnchorPoints(Variant value) {
         if (value != null) {
             boolean state = value.getBoolean();
             canvasShowAnchorPointsAction.setState(value);
@@ -339,37 +344,37 @@ public class MainWindowActions {
         }
     }
 
-    private void enableShowAnchorPoints(MainWindow mainWindow) {
+    private void enableShowAnchorPoints() {
         Variant value = canvasShowAnchorPointsAction.getState();
         if (value != null && !value.getBoolean()) {
-            toggleShowAnchorPoints(Variant.boolean_(true), mainWindow);
+            toggleShowAnchorPoints(Variant.boolean_(true));
         }
     }
 
-    private void toggleShowDragMovingAnchorPoints(Variant value, MainWindow mainWindow) {
+    private void toggleShowDragMovingAnchorPoints(Variant value) {
         if (value != null) {
             boolean state = value.getBoolean();
             canvasShowDragMovingAnchorPointsAction.setState(value);
             mainWindow.getCanvasArea().setShowDragMovingAnchorPoints(state);
-            if (state) enableShowAnchorPoints(mainWindow);
+            if (state) enableShowAnchorPoints();
         }
     }
 
-    private void toggleShowDragRotatingAnchorPoints(Variant value, MainWindow mainWindow) {
+    private void toggleShowDragRotatingAnchorPoints(Variant value) {
         if (value != null) {
             boolean state = value.getBoolean();
             canvasShowDragRotatingAnchorPointsAction.setState(value);
             mainWindow.getCanvasArea().setShowDragRotatingAnchorPoints(state);
-            if (state) enableShowAnchorPoints(mainWindow);
+            if (state) enableShowAnchorPoints();
         }
     }
 
-    private void toggleShowTouchAnchorPoints(Variant value, MainWindow mainWindow) {
+    private void toggleShowTouchAnchorPoints(Variant value) {
         if (value != null) {
             boolean state = value.getBoolean();
             canvasShowTouchAnchorPointsAction.setState(value);
             mainWindow.getCanvasArea().setShowTouchAnchorPoints(state);
-            if (state) enableShowAnchorPoints(mainWindow);
+            if (state) enableShowAnchorPoints();
         }
     }
 }

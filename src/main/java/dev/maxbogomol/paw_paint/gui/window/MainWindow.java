@@ -43,7 +43,7 @@ public class MainWindow {
     public MainWindow(Application application) {
         this.application = application;
 
-        mainWindowActions = new MainWindowActions();
+        mainWindowActions = new MainWindowActions(this);
 
         applicationWindow = new ApplicationWindow(application);
         applicationWindow.setTitle(PawPaint.APPLICATION_NAME);
@@ -145,7 +145,7 @@ public class MainWindow {
         dockHandler.splitWidget(canvasArea.getMainWidgetBox(), dockWindow.getMainWidgetBox(), PositionType.BOTTOM);
         dockHandler.splitWidget(dockWindow.getMainWidgetBox(), dockWindow1.getMainWidgetBox(), PositionType.RIGHT);
 
-        mainWindowActions.create(this);
+        mainWindowActions.create();
 
         setMenuHeaderMode();
     }
