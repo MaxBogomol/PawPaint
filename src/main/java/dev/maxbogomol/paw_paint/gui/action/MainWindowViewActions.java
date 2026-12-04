@@ -8,7 +8,7 @@ import org.gnome.gtk.Application;
 import org.gnome.gtk.ApplicationWindow;
 import org.javagi.glib.types.VariantTypes;
 
-public class MainWindowActions {
+public class MainWindowViewActions {
     private final MainWindow mainWindow;
 
     private SimpleAction fullscreenAction;
@@ -34,13 +34,11 @@ public class MainWindowActions {
     private SimpleAction canvasShowDragRotatingAnchorPointsAction;
     private SimpleAction canvasShowTouchAnchorPointsAction;
 
-    public MainWindowActions(MainWindow mainWindow) {
+    public MainWindowViewActions(MainWindow mainWindow) {
         this.mainWindow = mainWindow;
     }
 
     public void create() {
-        PawPaint pawPaint = PawPaint.getInstance();
-        Application application = pawPaint.getApplication();
         ApplicationWindow applicationWindow = mainWindow.getApplicationWindow();
 
         //Window
@@ -167,6 +165,10 @@ public class MainWindowActions {
         applicationWindow.addAction(canvasShowDragMovingAnchorPointsAction);
         applicationWindow.addAction(canvasShowDragRotatingAnchorPointsAction);
         applicationWindow.addAction(canvasShowTouchAnchorPointsAction);
+    }
+
+    public void createNotify() {
+        ApplicationWindow applicationWindow = mainWindow.getApplicationWindow();
 
         applicationWindow.onNotify("fullscreened", _ -> {
             boolean isFullscreen = applicationWindow.isFullscreen();
@@ -183,6 +185,11 @@ public class MainWindowActions {
                 mainWindow.setMenuWindowMode();
             }
         });
+    }
+
+    public void createAccelerators() {
+        PawPaint pawPaint = PawPaint.getInstance();
+        Application application = pawPaint.getApplication();
 
         application.setAccelsForAction("win.toggle-fullscreen", new String[]{"F11"});
     }

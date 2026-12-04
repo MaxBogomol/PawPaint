@@ -9,7 +9,7 @@ import dev.maxbogomol.paw_paint.core.color.blend.BlendModes;
 import dev.maxbogomol.paw_paint.core.color.compose.ComposeModes;
 import dev.maxbogomol.paw_paint.core.color.format.ColorFormat;
 import dev.maxbogomol.paw_paint.core.color.format.ColorFormats;
-import dev.maxbogomol.paw_paint.gui.action.MainWindowActions;
+import dev.maxbogomol.paw_paint.gui.action.MainWindowViewActions;
 import dev.maxbogomol.paw_paint.gui.canvas.CanvasArea;
 import dev.maxbogomol.paw_paint.gui.menu.MainWindowMenu;
 import dev.maxbogomol.paw_paint.gui.window.dock_window.DockHandler;
@@ -27,8 +27,6 @@ public class MainWindow {
 
     private final Application application;
 
-    private final MainWindowActions mainWindowActions;
-
     private final ApplicationWindow applicationWindow;
     private final Label titleLabel;
     private final HeaderBar headerBar;
@@ -40,10 +38,10 @@ public class MainWindow {
     private MainWindowMenu mainWindowMenu;
     private CanvasArea canvasArea;
 
+    private final MainWindowViewActions mainWindowViewActions;
+
     public MainWindow(Application application) {
         this.application = application;
-
-        mainWindowActions = new MainWindowActions(this);
 
         applicationWindow = new ApplicationWindow(application);
         applicationWindow.setTitle(PawPaint.APPLICATION_NAME);
@@ -61,6 +59,8 @@ public class MainWindow {
         applicationWindow.present();
 
         mainWindowMenu = new MainWindowMenu();
+
+        mainWindowViewActions = new MainWindowViewActions(this);
 
         int size = 256;
         int layerSize = size;
@@ -145,7 +145,9 @@ public class MainWindow {
         dockHandler.splitWidget(canvasArea.getMainWidgetBox(), dockWindow.getMainWidgetBox(), PositionType.BOTTOM);
         dockHandler.splitWidget(dockWindow.getMainWidgetBox(), dockWindow1.getMainWidgetBox(), PositionType.RIGHT);
 
-        mainWindowActions.create();
+        mainWindowViewActions.create();
+        mainWindowViewActions.createNotify();
+        mainWindowViewActions.createAccelerators();
 
         setMenuHeaderMode();
     }
