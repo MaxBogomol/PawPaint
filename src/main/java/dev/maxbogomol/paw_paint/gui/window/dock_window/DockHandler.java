@@ -109,7 +109,7 @@ public class DockHandler {
 
         ResizableBox resizableBox = resizableMap.get(widgetHandle);
         if (resizableBox != null) {
-            if (resizableBox.getChild() == null) {
+            if (resizableBox.getChild() == null) { //Empty ResizableBox
                 resizableMap.remove(widgetHandle);
                 resizableBox.unparent();
             }
@@ -121,11 +121,11 @@ public class DockHandler {
             Widget firstChild = splitBox.getFirstChild();
             Widget lastChild = splitBox.getLastChild();
 
-            if (firstChild == null) {
+            if (firstChild == null) { //Empty SplitBox
                 splitMap.remove(widgetHandle);
                 splitBox.unparent();
                 return;
-            } else if (firstChild.handle().equals(lastChild.handle())) {
+            } else if (firstChild.handle().equals(lastChild.handle())) { //One child in SplitBox
                 Widget grandParent = splitBox.getParent();
                 if (grandParent != null) {
                     Widget prevSibling = splitBox.getPrevSibling();
@@ -166,8 +166,8 @@ public class DockHandler {
             boolean expandingChild = false;
             ResizableBox unwrapWidget = null;
 
-            for (Widget c = box.getFirstChild(); c != null; c = c.getNextSibling()) {
-                ResizableBox resizableBox1 = resizableMap.get(c.handle());
+            for (Widget child1 = box.getFirstChild(); child1 != null; child1 = child1.getNextSibling()) {
+                ResizableBox resizableBox1 = resizableMap.get(child1.handle());
                 if (resizableBox1 == null || resizableBox1.getOrientation() != orientation) {
                     expandingChild = true;
                     break;
@@ -177,14 +177,14 @@ public class DockHandler {
             }
 
             if (!expandingChild && unwrapWidget != null) {
-                Widget innerContent = unwrapWidget.getChild();
-                if (innerContent != null) {
-                    Widget prev = unwrapWidget.getPrevSibling();
-                    innerContent.unparent();
+                Widget innerWidget = unwrapWidget.getChild();
+                if (innerWidget != null) {
+                    Widget prevSibling = unwrapWidget.getPrevSibling();
+                    innerWidget.unparent();
                     resizableMap.remove(unwrapWidget.handle());
                     unwrapWidget.unparent();
-                    box.insertChildAfter(innerContent, prev);
-                    watchWidget(innerContent);
+                    box.insertChildAfter(innerWidget, prevSibling);
+                    watchWidget(innerWidget);
                 }
             }
         }
