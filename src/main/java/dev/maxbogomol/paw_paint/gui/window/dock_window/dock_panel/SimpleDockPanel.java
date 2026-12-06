@@ -1,5 +1,6 @@
 package dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel;
 
+import dev.maxbogomol.paw_paint.gui.language.I18n;
 import org.gnome.gtk.*;
 
 public class SimpleDockPanel implements IDockPanel {
@@ -25,7 +26,7 @@ public class SimpleDockPanel implements IDockPanel {
     }
 
     public SimpleDockPanel() {
-        this("Simple Dock Panel", "edit-cut-symbolic");
+        this(I18n.get("dock_panel.simple.title"), "edit-cut-symbolic");
     }
 
     @Override

@@ -1,5 +1,6 @@
 package dev.maxbogomol.paw_paint.gui.window.dock_window;
 
+import dev.maxbogomol.paw_paint.gui.language.I18n;
 import dev.maxbogomol.paw_paint.gui.util.GuiUtil;
 import dev.maxbogomol.paw_paint.gui.widget.DockTabButton;
 import dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel.IDockPanel;
@@ -80,7 +81,7 @@ public class DockWindow {
 
         settingsButton = new MenuButton();
         settingsButton.setIconName("open-menu-symbolic");
-        settingsButton.setTooltipText("Settings");
+        settingsButton.setTooltipText(I18n.get("dock_window.settings"));
         settingsButton.addCssClass("flat");
 
         headerBarBox = new CenterBox();
@@ -131,11 +132,9 @@ public class DockWindow {
             headerBarBox.setStartWidget(icon);
         }
 
-        setTitle("Dock window");
+        setTitle(I18n.get("dock_window.title"));
 
-        if (!isWindow) {
-            headerBarShow = false;
-        }
+        if (!isWindow) headerBarShow = false;
 
         createSettingsMenu();
         createSettingsMenuActions();
@@ -162,40 +161,40 @@ public class DockWindow {
 
         settingsPositionMenu = new Menu();
         setupSettingsPositionMenu(headerBarShow);
-        menuMenu.appendSection("Position", settingsPositionMenu);
+        menuMenu.appendSection(I18n.get("dock_window.menu.menu.position"), settingsPositionMenu);
 
         //Header bar
         Menu headerBarMenu = new Menu();
 
         Menu headerBarVisibilityMenu = new Menu();
-        headerBarVisibilityMenu.append("Show", "menu.header-show::show");
-        headerBarVisibilityMenu.append("Hide", "menu.header-show::hide");
-        headerBarMenu.appendSection("Visibility", headerBarVisibilityMenu);
+        headerBarVisibilityMenu.append(I18n.get("dock_window.menu.header.visibility.show"), "menu.header-show::show");
+        headerBarVisibilityMenu.append(I18n.get("dock_window.menu.header.visibility.hide"), "menu.header-show::hide");
+        headerBarMenu.appendSection(I18n.get("dock_window.menu.header.visibility"), headerBarVisibilityMenu);
 
         //Bar
         Menu barMenu = new Menu();
 
         Menu barPositionMenu = new Menu();
-        barPositionMenu.append("Left", "menu.bar-position::left");
-        barPositionMenu.append("Right", "menu.bar-position::right");
-        barPositionMenu.append("Top", "menu.bar-position::top");
-        barPositionMenu.append("Bottom", "menu.bar-position::bottom");
-        barMenu.appendSection("Position", barPositionMenu);
+        barPositionMenu.append(I18n.get("dock_window.menu.bar.position.left"), "menu.bar-position::left");
+        barPositionMenu.append(I18n.get("dock_window.menu.bar.position.right"), "menu.bar-position::right");
+        barPositionMenu.append(I18n.get("dock_window.menu.bar.position.top"), "menu.bar-position::top");
+        barPositionMenu.append(I18n.get("dock_window.menu.bar.position.bottom"), "menu.bar-position::bottom");
+        barMenu.appendSection(I18n.get("dock_window.menu.bar.position"), barPositionMenu);
         Menu barAlignMenu = new Menu();
-        barAlignMenu.append("Start", "menu.bar-align::start");
-        barAlignMenu.append("Center", "menu.bar-align::center");
-        barAlignMenu.append("End", "menu.bar-align::end");
-        barMenu.appendSection("Align", barAlignMenu);
+        barAlignMenu.append(I18n.get("dock_window.menu.bar.align.start"), "menu.bar-align::start");
+        barAlignMenu.append(I18n.get("dock_window.menu.bar.align.center"), "menu.bar-align::center");
+        barAlignMenu.append(I18n.get("dock_window.menu.bar.align.end"), "menu.bar-align::end");
+        barMenu.appendSection(I18n.get("dock_window.menu.bar.align"), barAlignMenu);
 
         //Workspace
         Menu workspaceMenu = new Menu();
 
         Menu dockPanelsAnimationMenu = new Menu();
-        dockPanelsAnimationMenu.append("None", "menu.dock-panels-animation::none");
-        dockPanelsAnimationMenu.append("Fade", "menu.dock-panels-animation::fade");
-        dockPanelsAnimationMenu.append("Left-Right", "menu.dock-panels-animation::left-right");
-        dockPanelsAnimationMenu.append("Up-Down", "menu.dock-panels-animation::up-down");
-        workspaceMenu.appendSection("Animation", dockPanelsAnimationMenu);
+        dockPanelsAnimationMenu.append(I18n.get("dock_window.menu.workspace.animation.none"), "menu.dock-panels-animation::none");
+        dockPanelsAnimationMenu.append(I18n.get("dock_window.menu.workspace.animation.fade"), "menu.dock-panels-animation::fade");
+        dockPanelsAnimationMenu.append(I18n.get("dock_window.menu.workspace.animation.left_right"), "menu.dock-panels-animation::left-right");
+        dockPanelsAnimationMenu.append(I18n.get("dock_window.menu.workspace.animation.up_down"), "menu.dock-panels-animation::up-down");
+        workspaceMenu.appendSection(I18n.get("dock_window.menu.workspace.animation"), dockPanelsAnimationMenu);
 
         //Dock-panels
         Menu dockPanelsMenu = new Menu();
@@ -207,11 +206,11 @@ public class DockWindow {
         dockPanelsMenu.appendSection(null, dockPanelListMenu);
 
         //Main
-        mainMenu.appendSubmenu("Menu", menuMenu);
-        if (!isWindow) mainMenu.appendSubmenu("Header",  headerBarMenu);
-        mainMenu.appendSubmenu("Bar", barMenu);
-        mainMenu.appendSubmenu("Workspace", workspaceMenu);
-        mainMenu.appendSubmenu("Dock-panels", dockPanelsMenu);
+        mainMenu.appendSubmenu(I18n.get("dock_window.menu.menu"), menuMenu);
+        if (!isWindow) mainMenu.appendSubmenu(I18n.get("dock_window.menu.header"),  headerBarMenu);
+        mainMenu.appendSubmenu(I18n.get("dock_window.menu.bar"), barMenu);
+        mainMenu.appendSubmenu(I18n.get("dock_window.menu.workspace"), workspaceMenu);
+        mainMenu.appendSubmenu(I18n.get("dock_window.menu.dock_panels"), dockPanelsMenu);
 
         popoverMenu.setMenuModel(mainMenu);
         settingsButton.setPopover(popoverMenu);
@@ -219,9 +218,9 @@ public class DockWindow {
 
     private void setupSettingsPositionMenu(boolean header) {
         settingsPositionMenu.removeAll();
-        settingsPositionMenu.append("Start", "menu.settings-position::start");
-        settingsPositionMenu.append("End", "menu.settings-position::end");
-        if (header) settingsPositionMenu.append("Header", "menu.settings-position::header");
+        settingsPositionMenu.append(I18n.get("dock_window.menu.menu.position.start"), "menu.settings-position::start");
+        settingsPositionMenu.append(I18n.get("dock_window.menu.menu.position.end"), "menu.settings-position::end");
+        if (header) settingsPositionMenu.append(I18n.get("dock_window.menu.menu.position.header"), "menu.settings-position::header");
     }
 
     private void setupDockPanelCurrentMenu() {
@@ -423,10 +422,8 @@ public class DockWindow {
 
         createTab(dockPanel);
 
-        if (empty) {
-            setActiveDockPanel(dockPanel);
-            setupDockPanelListMenu();
-        }
+        if (empty) setActiveDockPanel(dockPanel);
+        setupDockPanelListMenu();
     }
 
     public void addDockPanel(IDockPanel dockPanel, int index) {
@@ -439,10 +436,8 @@ public class DockWindow {
             recreateTabs();
         }
 
-        if (empty) {
-            setActiveDockPanel(dockPanel);
-            setupDockPanelListMenu();
-        }
+        if (empty) setActiveDockPanel(dockPanel);
+        setupDockPanelListMenu();
     }
 
     public void removeDockPanel(IDockPanel dockPanel) {

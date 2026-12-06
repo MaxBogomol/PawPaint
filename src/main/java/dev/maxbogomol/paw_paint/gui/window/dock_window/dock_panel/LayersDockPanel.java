@@ -3,6 +3,7 @@ package dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel;
 import dev.maxbogomol.paw_paint.core.canvas.Canvas;
 import dev.maxbogomol.paw_paint.core.canvas.layer.LayerGroup;
 import dev.maxbogomol.paw_paint.core.canvas.layer.LayerNode;
+import dev.maxbogomol.paw_paint.gui.language.I18n;
 import org.gnome.gtk.*;
 import org.gnome.pango.EllipsizeMode;
 
@@ -27,7 +28,7 @@ public class LayersDockPanel implements IDockPanel {
 
     @Override
     public String getTitle() {
-        return "Layers";
+        return I18n.get("dock_panel.layers.title");
     }
 
     @Override

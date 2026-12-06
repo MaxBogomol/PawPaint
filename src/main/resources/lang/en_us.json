@@ -15,15 +15,12 @@
   "menu.view.window.menu_bar.style": "Style",
   "menu.view.window.menu_bar.style.text": "Text",
   "menu.view.window.menu_bar.style.icons": "Icons",
-
   "menu.view.canvas": "Canvas",
   "menu.view.canvas.view": "View",
   "menu.view.canvas.view.reset": "Reset View",
   "menu.view.canvas.view.show_all": "Show All",
-
   "menu.view.canvas.position": "Position",
   "menu.view.canvas.position.reset": "Reset Position",
-
   "menu.view.canvas.zoom": "Zoom",
   "menu.view.canvas.zoom.reset": "Reset Zoom",
   "menu.view.canvas.zoom.in": "Zoom In",
@@ -32,7 +29,6 @@
   "menu.view.canvas.zoom.fit_width": "Fit to Window Width",
   "menu.view.canvas.zoom.fit_height": "Fit to Window Height",
   "menu.view.canvas.zoom.set": "Set Zoom",
-
   "menu.view.canvas.rotation": "Rotation",
   "menu.view.canvas.rotation.reset": "Reset Rotation",
   "menu.view.canvas.rotation.rotate_cw_15": "Rotate 15° Clockwise",
@@ -46,24 +42,52 @@
   "menu.view.canvas.rotation.set_270": "Set Rotation to 270°",
   "menu.view.canvas.rotation.set": "Set Rotation",
   "menu.view.canvas.rotation.touch_snap": "Snap Rotation on Touch",
-
   "menu.view.canvas.flip": "Flip",
   "menu.view.canvas.flip.reset": "Reset Flip",
   "menu.view.canvas.flip.horizontal": "Flip Horizontal",
   "menu.view.canvas.flip.vertical": "Flip Vertical",
-
   "menu.view.canvas.tiles": "Tiles",
   "menu.view.canvas.tiles.show": "Show Tiles",
   "menu.view.canvas.tiles.set": "Set Tiles",
-
   "menu.view.canvas.grid": "Grid",
   "menu.view.canvas.grid.show": "Show Grid",
   "menu.view.canvas.grid.bold": "Bold Lines",
   "menu.view.canvas.grid.set": "Set Grid",
-
   "menu.view.canvas.anchor_points": "Anchor Points",
   "menu.view.canvas.anchor_points.show": "Show Anchor Points",
   "menu.view.canvas.anchor_points.drag_moving": "Drag Moving",
   "menu.view.canvas.anchor_points.drag_rotating": "Drag Rotating",
-  "menu.view.canvas.anchor_points.touch": "Touch"
+  "menu.view.canvas.anchor_points.touch": "Touch",
+
+  "dock_window.title": "Dock window",
+  "dock_window.settings": "Settings",
+  "dock_window.menu.menu": "Menu",
+  "dock_window.menu.menu.position": "Position",
+  "dock_window.menu.menu.position.start": "Start",
+  "dock_window.menu.menu.position.end": "End",
+  "dock_window.menu.menu.position.header": "Header",
+  "dock_window.menu.header": "Header",
+  "dock_window.menu.header.visibility": "Visibility",
+  "dock_window.menu.header.visibility.show": "Show",
+  "dock_window.menu.header.visibility.hide": "Hide",
+  "dock_window.menu.bar": "Bar",
+  "dock_window.menu.bar.position": "Position",
+  "dock_window.menu.bar.position.left": "Left",
+  "dock_window.menu.bar.position.right": "Right",
+  "dock_window.menu.bar.position.top": "Top",
+  "dock_window.menu.bar.position.bottom": "Bottom",
+  "dock_window.menu.bar.align": "Align",
+  "dock_window.menu.bar.align.start": "Start",
+  "dock_window.menu.bar.align.center": "Center",
+  "dock_window.menu.bar.align.end": "End",
+  "dock_window.menu.workspace": "Workspace",
+  "dock_window.menu.workspace.animation": "Animation",
+  "dock_window.menu.workspace.animation.none": "None",
+  "dock_window.menu.workspace.animation.fade": "Fade",
+  "dock_window.menu.workspace.animation.left_right": "Left-Right",
+  "dock_window.menu.workspace.animation.up_down": "Up-Down",
+  "dock_window.menu.dock_panels": "Dock-panels",
+
+  "dock_panel.simple.title": "Simple Dock Panel",
+  "dock_panel.layers.title": "Layers"
 }
