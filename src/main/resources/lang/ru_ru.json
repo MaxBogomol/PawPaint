@@ -100,5 +100,17 @@
 
   "dialog.set_zoom.title": "Установить масштаб",
   "dialog.set_zoom.zoom": "Масштаб",
-  "dialog.set_zoom.apply_current": "Применить к текущему"
+  "dialog.set_zoom.apply_current": "Применить к текущему",
+
+  "dialog.set_rotation.title": "Установить поворот",
+  "dialog.set_rotation.rotation": "Поворот",
+  "dialog.set_rotation.add_current": "Добавить к текущему",
+
+  "dialog.set_tiles.title": "Установить плитки",
+  "dialog.set_tiles.width": "Ширина",
+  "dialog.set_tiles.height": "Высота",
+
+  "dialog.set_grid.title": "Установить сетку",
+  "dialog.set_grid.width": "Ширина",
+  "dialog.set_grid.height": "Высота"
 }

@@ -100,5 +100,17 @@
 
   "dialog.set_zoom.title": "Set Zoom",
   "dialog.set_zoom.zoom": "Zoom",
-  "dialog.set_zoom.apply_current": "Apply to Current"
+  "dialog.set_zoom.apply_current": "Apply to Current",
+
+  "dialog.set_rotation.title": "Set Rotation",
+  "dialog.set_rotation.rotation": "Rotation",
+  "dialog.set_rotation.add_current": "Add to Current",
+
+  "dialog.set_tiles.title": "Set Tiles",
+  "dialog.set_tiles.width": "Width",
+  "dialog.set_tiles.height": "Height",
+
+  "dialog.set_grid.title": "Set Grid",
+  "dialog.set_grid.width": "Width",
+  "dialog.set_grid.height": "Height"
 }

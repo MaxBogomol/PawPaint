@@ -582,12 +582,24 @@ public class CanvasArea {
         return canvasZoom;
     }
 
-    public boolean isFlipHorizontal() {
-        return canvasFlipHorizontal;
+    public double getRotation() {
+        return canvasRotation;
     }
 
-    public boolean isFlipVertical() {
-        return canvasFlipVertical;
+    public int getTileStepX() {
+        return tileStepX;
+    }
+
+    public int getTileStepY() {
+        return tileStepY;
+    }
+
+    public int getGridStepX() {
+        return gridStepX;
+    }
+
+    public int getGridStepY() {
+        return gridStepY;
     }
 
     public void resetView() {
@@ -595,6 +607,7 @@ public class CanvasArea {
         resetZoom();
         resetRotation();
         resetFlip();
+        setShowTiles(false);
         updateDrawingArea();
     }
 

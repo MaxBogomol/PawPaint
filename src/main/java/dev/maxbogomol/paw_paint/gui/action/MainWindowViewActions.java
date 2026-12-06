@@ -2,6 +2,9 @@ package dev.maxbogomol.paw_paint.gui.action;
 
 import dev.maxbogomol.paw_paint.PawPaint;
 import dev.maxbogomol.paw_paint.gui.window.MainWindow;
+import dev.maxbogomol.paw_paint.gui.window.dialog.canvas.SetGridDialogWindow;
+import dev.maxbogomol.paw_paint.gui.window.dialog.canvas.SetRotationDialogWindow;
+import dev.maxbogomol.paw_paint.gui.window.dialog.canvas.SetTilesDialogWindow;
 import dev.maxbogomol.paw_paint.gui.window.dialog.canvas.SetZoomDialogWindow;
 import org.gnome.gio.SimpleAction;
 import org.gnome.glib.Variant;
@@ -57,7 +60,7 @@ public class MainWindowViewActions {
         windowMenuStyleAction.onChangeState(this::setWindowMenuStyle);
 
         //Canvas
-        registerAction(applicationWindow, "canvas-reset-view", () -> resetView(mainWindow));
+        registerAction(applicationWindow, "canvas-reset-view", this::resetView);
 
         canvasShowAllAction = SimpleAction.stateful("canvas-show-all", null, Variant.boolean_(false));
         canvasShowAllAction.onChangeState(this::toggleShowAll);
@@ -98,9 +101,10 @@ public class MainWindowViewActions {
         registerAction(applicationWindow, "canvas-rotation-set-90", () -> mainWindow.getCanvasArea().setRotation(Math.toRadians(90f)));
         registerAction(applicationWindow, "canvas-rotation-set-180", () -> mainWindow.getCanvasArea().setRotation(Math.toRadians(180f)));
         registerAction(applicationWindow, "canvas-rotation-set-270", () -> mainWindow.getCanvasArea().setRotation(Math.toRadians(270f)));
+        registerAction(applicationWindow, "canvas-rotation-set", () -> new SetRotationDialogWindow(mainWindow));
 
         //Flip
-        registerAction(applicationWindow, "canvas-flip-reset", () -> resetFlip(mainWindow));
+        registerAction(applicationWindow, "canvas-flip-reset", this::resetFlip);
 
         canvasFlipHorizontalAction = SimpleAction.stateful("canvas-flip-horizontal", null, Variant.boolean_(false));
         canvasFlipHorizontalAction.onChangeState(this::toggleFlipHorizontal);
@@ -112,19 +116,20 @@ public class MainWindowViewActions {
         canvasShowTilesAction = SimpleAction.stateful("canvas-show-tiles", null, Variant.boolean_(false));
         canvasShowTilesAction.onChangeState(this::toggleShowTiles);
 
-        registerAction(applicationWindow, "canvas-tiles-set-1x1", () -> setTileSteps(mainWindow, 0, 0));
-        registerAction(applicationWindow, "canvas-tiles-set-3x3", () -> setTileSteps(mainWindow, 1, 1));
-        registerAction(applicationWindow, "canvas-tiles-set-5x5", () -> setTileSteps(mainWindow, 2, 2));
-        registerAction(applicationWindow, "canvas-tiles-set-7x7", () -> setTileSteps(mainWindow, 3, 3));
-        registerAction(applicationWindow, "canvas-tiles-set-9x9", () -> setTileSteps(mainWindow, 4, 4));
-        registerAction(applicationWindow, "canvas-tiles-set-3x1", () -> setTileSteps(mainWindow, 1, 0));
-        registerAction(applicationWindow, "canvas-tiles-set-5x3", () -> setTileSteps(mainWindow, 2, 1));
-        registerAction(applicationWindow, "canvas-tiles-set-7x3", () -> setTileSteps(mainWindow, 3, 1));
-        registerAction(applicationWindow, "canvas-tiles-set-9x3", () -> setTileSteps(mainWindow, 4, 1));
-        registerAction(applicationWindow, "canvas-tiles-set-1x3", () -> setTileSteps(mainWindow, 0, 1));
-        registerAction(applicationWindow, "canvas-tiles-set-3x5", () -> setTileSteps(mainWindow, 1, 2));
-        registerAction(applicationWindow, "canvas-tiles-set-3x7", () -> setTileSteps(mainWindow, 1, 3));
-        registerAction(applicationWindow, "canvas-tiles-set-3x9", () -> setTileSteps(mainWindow, 1, 4));
+        registerAction(applicationWindow, "canvas-tiles-set-1x1", () -> setTileSteps(0, 0));
+        registerAction(applicationWindow, "canvas-tiles-set-3x3", () -> setTileSteps(1, 1));
+        registerAction(applicationWindow, "canvas-tiles-set-5x5", () -> setTileSteps(2, 2));
+        registerAction(applicationWindow, "canvas-tiles-set-7x7", () -> setTileSteps(3, 3));
+        registerAction(applicationWindow, "canvas-tiles-set-9x9", () -> setTileSteps(4, 4));
+        registerAction(applicationWindow, "canvas-tiles-set-3x1", () -> setTileSteps(1, 0));
+        registerAction(applicationWindow, "canvas-tiles-set-5x3", () -> setTileSteps(2, 1));
+        registerAction(applicationWindow, "canvas-tiles-set-7x3", () -> setTileSteps(3, 1));
+        registerAction(applicationWindow, "canvas-tiles-set-9x3", () -> setTileSteps(4, 1));
+        registerAction(applicationWindow, "canvas-tiles-set-1x3", () -> setTileSteps(0, 1));
+        registerAction(applicationWindow, "canvas-tiles-set-3x5", () -> setTileSteps(1, 2));
+        registerAction(applicationWindow, "canvas-tiles-set-3x7", () -> setTileSteps(1, 3));
+        registerAction(applicationWindow, "canvas-tiles-set-3x9", () -> setTileSteps(1, 4));
+        registerAction(applicationWindow, "canvas-tiles-set", () -> new SetTilesDialogWindow(mainWindow));
 
         //Grid
         canvasShowGridAction = SimpleAction.stateful("canvas-show-grid", null, Variant.boolean_(false));
@@ -133,12 +138,13 @@ public class MainWindowViewActions {
         canvasBoldGridLinesAction = SimpleAction.stateful("canvas-grid-bold-lines", null, Variant.boolean_(false));
         canvasBoldGridLinesAction.onChangeState(this::toggleBoldGridLines);
 
-        registerAction(applicationWindow, "canvas-grid-set-1x1", () -> setGridSteps(mainWindow, 1, 1));
-        registerAction(applicationWindow, "canvas-grid-set-8x8", () -> setGridSteps(mainWindow, 8, 8));
-        registerAction(applicationWindow, "canvas-grid-set-16x16", () -> setGridSteps(mainWindow, 16, 16));
-        registerAction(applicationWindow, "canvas-grid-set-32x32", () -> setGridSteps(mainWindow, 32, 32));
-        registerAction(applicationWindow, "canvas-grid-set-64x64", () -> setGridSteps(mainWindow, 64, 64));
-        registerAction(applicationWindow, "canvas-grid-set-128x128", () -> setGridSteps(mainWindow, 128, 128));
+        registerAction(applicationWindow, "canvas-grid-set-1x1", () -> setGridSteps(1, 1));
+        registerAction(applicationWindow, "canvas-grid-set-8x8", () -> setGridSteps(8, 8));
+        registerAction(applicationWindow, "canvas-grid-set-16x16", () -> setGridSteps(16, 16));
+        registerAction(applicationWindow, "canvas-grid-set-32x32", () -> setGridSteps(32, 32));
+        registerAction(applicationWindow, "canvas-grid-set-64x64", () -> setGridSteps(64, 64));
+        registerAction(applicationWindow, "canvas-grid-set-128x128", () -> setGridSteps(128, 128));
+        registerAction(applicationWindow, "canvas-grid-set", () -> new SetGridDialogWindow(mainWindow));
 
         //Anchor Points
         canvasShowAnchorPointsAction = SimpleAction.stateful("canvas-show-anchor-points", null, Variant.boolean_(true));
@@ -274,9 +280,10 @@ public class MainWindowViewActions {
         }
     }
 
-    private void resetView(MainWindow mainWindow) {
+    private void resetView() {
         mainWindow.getCanvasArea().resetView();
-        resetFlip(mainWindow);
+        resetFlip();
+        toggleShowTiles(Variant.boolean_(false));
     }
 
     private void toggleTouchRotationSnap(Variant value) {
@@ -287,7 +294,7 @@ public class MainWindowViewActions {
         }
     }
 
-    private void resetFlip(MainWindow mainWindow) {
+    private void resetFlip() {
         canvasFlipHorizontalAction.setState(Variant.boolean_(false));
         canvasFlipVerticalAction.setState(Variant.boolean_(false));
         mainWindow.getCanvasArea().resetFlip();
@@ -317,7 +324,7 @@ public class MainWindowViewActions {
         }
     }
 
-    private void setTileSteps(MainWindow mainWindow, int stepX, int stepY) {
+    private void setTileSteps(int stepX, int stepY) {
         canvasShowTilesAction.setState(Variant.boolean_(true));
         mainWindow.getCanvasArea().setShowTiles(true);
         mainWindow.getCanvasArea().setTileSteps(stepX, stepY);
@@ -339,7 +346,7 @@ public class MainWindowViewActions {
         }
     }
 
-    private void setGridSteps(MainWindow mainWindow, int stepX, int stepY) {
+    private void setGridSteps(int stepX, int stepY) {
         canvasShowGridAction.setState(Variant.boolean_(true));
         mainWindow.getCanvasArea().setShowGrid(true);
         mainWindow.getCanvasArea().setGridSteps(stepX, stepY);

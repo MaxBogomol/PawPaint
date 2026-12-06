@@ -20,6 +20,7 @@ public class SetZoomDialogWindow {
     private final Label zoomLabel;
     private final SpinButton zoomSpinButton;
     private final Label percentLabel;
+
     private final CheckButton applyCheckButton;
 
     private final Button cancelButton;
@@ -101,8 +102,10 @@ public class SetZoomDialogWindow {
 
     private void applyZoom() {
         zoomSpinButton.update();
+
         double zoom = zoomSpinButton.getValue() / 100.0f;
         if (applyCheckButton.getActive()) zoom = mainWindow.getCanvasArea().getZoom() * zoom;
+
         mainWindow.getCanvasArea().setZoom(zoom);
         window.close();
     }
