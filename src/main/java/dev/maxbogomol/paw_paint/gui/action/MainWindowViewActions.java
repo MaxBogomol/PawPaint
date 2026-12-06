@@ -43,7 +43,7 @@ public class MainWindowViewActions {
         ApplicationWindow applicationWindow = mainWindow.getApplicationWindow();
 
         //Window
-        fullscreenAction = SimpleAction.stateful("toggle-fullscreen", null, Variant.boolean_(false));
+        fullscreenAction = SimpleAction.stateful("window-fullscreen", null, Variant.boolean_(false));
         fullscreenAction.onChangeState(this::toggleFullscreen);
 
         transparentWindowAction = SimpleAction.stateful("window-transparent", null, Variant.boolean_(false));
@@ -57,7 +57,7 @@ public class MainWindowViewActions {
         windowMenuStyleAction.onChangeState(this::setWindowMenuStyle);
 
         //Canvas
-        registerAction(applicationWindow, "canvas-reset-view", this::resetView);
+        registerAction(applicationWindow, "canvas-view-reset", this::resetView);
 
         canvasShowAllAction = SimpleAction.stateful("canvas-show-all", null, Variant.boolean_(false));
         canvasShowAllAction.onChangeState(this::toggleShowAll);

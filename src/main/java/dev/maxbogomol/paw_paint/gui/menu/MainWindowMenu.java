@@ -1,10 +1,15 @@
 package dev.maxbogomol.paw_paint.gui.menu;
 
+import dev.maxbogomol.paw_paint.PawPaint;
 import dev.maxbogomol.paw_paint.gui.language.I18n;
+import dev.maxbogomol.paw_paint.gui.window.MainWindow;
+import dev.maxbogomol.paw_paint.gui.window.dock_window.DockWindow;
 import org.gnome.gio.Menu;
 import org.gnome.gtk.*;
 
 public class MainWindowMenu {
+    private final MainWindow mainWindow;
+
     private final Box headerBarBox;
     private final Box windowBarBox;
     private final Box barBox;
@@ -16,7 +21,12 @@ public class MainWindowMenu {
     private final MenuButton windowButton;
     private final MenuButton helpButton;
 
-    public MainWindowMenu() {
+    private Menu mainWindowsListMenu;
+    private Menu dockWindowsListMenu;
+
+    public MainWindowMenu(MainWindow mainWindow) {
+        this.mainWindow = mainWindow;
+
         headerBarBox = new Box(Orientation.HORIZONTAL, 0);
 
         windowBarBox = new Box(Orientation.HORIZONTAL, 0);
@@ -43,9 +53,9 @@ public class MainWindowMenu {
 
         scrolledTabsBar.setChild(barBox);
 
-        setIconMode();
+        createAllMenu();
 
-        createViewMenu();
+        setIconMode();
     }
 
     private MenuButton createTabButton() {
@@ -53,6 +63,11 @@ public class MainWindowMenu {
         button.setHalign(Align.CENTER);
         button.setValign(Align.CENTER);
         return button;
+    }
+
+    private void createAllMenu() {
+        createViewMenu();
+        createWindowMenu();
     }
 
     private void createViewMenu() {
@@ -63,7 +78,7 @@ public class MainWindowMenu {
 
         //Window
         Menu windowMainMenu = new Menu();
-        windowMainMenu.append(I18n.get("menu.view.window.fullscreen"), "win.toggle-fullscreen");
+        windowMainMenu.append(I18n.get("menu.view.window.fullscreen"), "win.window-fullscreen");
         windowMainMenu.append(I18n.get("menu.view.window.transparent"), "win.window-transparent");
 
         //Menu bar
@@ -87,7 +102,7 @@ public class MainWindowMenu {
 
         //View
         Menu viewMenu = new Menu();
-        viewMenu.append(I18n.get("menu.view.canvas.view.reset"), "win.canvas-reset-view");
+        viewMenu.append(I18n.get("menu.view.canvas.view.reset"), "win.canvas-view-reset");
         Menu viewCanvasMenu = new Menu();
         viewCanvasMenu.append(I18n.get("menu.view.canvas.view.show_all"), "win.canvas-show-all");
         viewMenu.appendSection(null, viewCanvasMenu);
@@ -217,7 +232,52 @@ public class MainWindowMenu {
         mainMenu.appendSection(I18n.get("menu.view.canvas"), canvasMainMenu);
 
         popoverMenu.setMenuModel(mainMenu);
+
         viewButton.setPopover(popoverMenu);
+    }
+
+    private void createWindowMenu() {
+        PopoverMenu popoverMenu = new PopoverMenu();
+        popoverMenu.setFlags(PopoverMenuFlags.NESTED);
+
+        Menu mainMenu = new Menu();
+        mainMenu.append(I18n.get("menu.window.new_window"), "win.new-window");
+
+        mainWindowsListMenu = new Menu();
+        setupMainWindowsListMenu();
+
+        dockWindowsListMenu = new Menu();
+        setupDockWindowsListMenu();
+
+        mainMenu.appendSubmenu(I18n.get("menu.window.windows"), mainWindowsListMenu);
+        mainMenu.appendSubmenu(I18n.get("menu.window.dock_windows"), dockWindowsListMenu);
+
+        popoverMenu.setMenuModel(mainMenu);
+
+        windowButton.setPopover(popoverMenu);
+    }
+
+    public void updateWindowMenu() {
+        setupMainWindowsListMenu();
+        setupDockWindowsListMenu();
+    }
+
+    private void setupMainWindowsListMenu() {
+        mainWindowsListMenu.removeAll();
+        int i = 0;
+        for (MainWindow mainWindow : PawPaint.getInstance().getMainWindows()) {
+            mainWindowsListMenu.append(mainWindow.getTitle(), "win.activate-main-window(" + i + ")");
+            i++;
+        }
+    }
+
+    private void setupDockWindowsListMenu() {
+        dockWindowsListMenu.removeAll();
+        int i = 0;
+        for (DockWindow dockWindow : mainWindow.getFloatingDockWindows()) {
+            dockWindowsListMenu.append(dockWindow.getWindow().getTitle(), "win.activate-dock-window(" + i + ")");
+            i++;
+        }
     }
 
     public void setHeaderMode() {

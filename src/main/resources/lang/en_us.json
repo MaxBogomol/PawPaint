@@ -63,6 +63,10 @@
   "menu.view.canvas.anchor_points.touch": "Touch",
 
   "menu.window": "Window",
+  "menu.window.new_window": "New Window",
+  "menu.window.windows": "Windows",
+  "menu.window.dock_windows": "Dock Window",
+
   "menu.help": "Help",
 
   "dock_window.title": "Dock window",

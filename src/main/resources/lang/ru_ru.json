@@ -63,6 +63,10 @@
   "menu.view.canvas.anchor_points.touch": "Касание",
 
   "menu.window": "Окно",
+  "menu.window.new_window": "Новое окно",
+  "menu.window.windows": "Окна",
+  "menu.window.dock_windows": "Док-окна",
+
   "menu.help": "Справка",
 
   "dock_window.title": "Док-окно",

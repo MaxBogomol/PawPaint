@@ -10,6 +10,7 @@ import dev.maxbogomol.paw_paint.core.color.compose.ComposeModes;
 import dev.maxbogomol.paw_paint.core.color.format.ColorFormat;
 import dev.maxbogomol.paw_paint.core.color.format.ColorFormats;
 import dev.maxbogomol.paw_paint.gui.action.MainWindowViewActions;
+import dev.maxbogomol.paw_paint.gui.action.MainWindowWindowActions;
 import dev.maxbogomol.paw_paint.gui.canvas.CanvasArea;
 import dev.maxbogomol.paw_paint.gui.menu.MainWindowMenu;
 import dev.maxbogomol.paw_paint.gui.window.dock_window.DockHandler;
@@ -19,11 +20,17 @@ import dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel.SimpleDockPane
 import org.gnome.gtk.*;
 import org.gnome.pango.EllipsizeMode;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class MainWindow {
     private static final int STANDARD_WINDOW_WIDTH = 1024;
     private static final int STANDARD_WINDOW_HEIGHT = 768;
     private static final int MIN_WINDOW_WIDTH = 256;
     private static final int MIN_WINDOW_HEIGHT = 192;
+
+    private final List<DockWindow> floatingDockWindows = new ArrayList<>();
+    private final List<DockWindow> dockedDockWindows = new ArrayList<>();
 
     private final Application application;
 
@@ -39,6 +46,7 @@ public class MainWindow {
     private CanvasArea canvasArea;
 
     private final MainWindowViewActions mainWindowViewActions;
+    private final MainWindowWindowActions mainWindowWindowActions;
 
     public MainWindow(Application application) {
         this.application = application;
@@ -58,9 +66,10 @@ public class MainWindow {
         applicationWindow.setTitlebar(headerBar);
         applicationWindow.present();
 
-        mainWindowMenu = new MainWindowMenu();
+        mainWindowMenu = new MainWindowMenu(this);
 
         mainWindowViewActions = new MainWindowViewActions(this);
+        mainWindowWindowActions = new MainWindowWindowActions(this);
 
         int size = 256;
         int layerSize = size;
@@ -126,7 +135,7 @@ public class MainWindow {
 
         mainBox.append(menuBox);
 
-        DockHandler dockHandler = new DockHandler(applicationWindow, canvasArea.getMainWidgetBox());
+        DockHandler dockHandler = new DockHandler(this, canvasArea.getMainWidgetBox());
 
         mainBox.append(dockHandler.getMainWidgetBox());
 
@@ -134,7 +143,7 @@ public class MainWindow {
 
         applicationWindow.setChild(mainBox);
 
-        DockWindow dockWindow = new DockWindow(applicationWindow);
+        DockWindow dockWindow = new DockWindow(this);
         LayersDockPanel layersDockPanel = new LayersDockPanel();
         layersDockPanel.setCanvas(canvas);
         dockWindow.addDockPanel(layersDockPanel);
@@ -143,12 +152,18 @@ public class MainWindow {
         dockWindow.addDockPanel(new SimpleDockPanel());
         dockWindow.addDockPanel(new SimpleDockPanel());
         dockWindow.addDockPanel(new SimpleDockPanel());
+        addFloatingDockWindow(dockWindow);
 
         mainWindowViewActions.init();
         mainWindowViewActions.initNotifications();
         mainWindowViewActions.initAccelerators();
+        mainWindowWindowActions.init();
 
         setMenuHeaderMode();
+
+        applicationWindow.onCloseRequest(this::onCloseRequest);
+
+        PawPaint.getInstance().addMainWindow(this);
     }
 
     public ApplicationWindow getApplicationWindow() {
@@ -163,12 +178,17 @@ public class MainWindow {
         return canvasArea;
     }
 
+    public String getTitle() {
+        return titleLabel.getText();
+    }
+
     public void setTitle(String title) {
         if (title.isEmpty()) {
             titleLabel.setText(PawPaint.APPLICATION_NAME);
         } else {
             titleLabel.setText(title + " - " + PawPaint.APPLICATION_NAME);
         }
+        updateWindowMenu();
     }
 
     public void setMenuHeaderMode() {
@@ -181,5 +201,52 @@ public class MainWindow {
         menuBox.setVisible(true);
         menuHeaderBox.setVisible(false);
         mainWindowMenu.setWindowMode();
+    }
+
+    public List<DockWindow> getFloatingDockWindows() {
+        return floatingDockWindows;
+    }
+
+    public void addFloatingDockWindow(DockWindow dockWindow) {
+        if (!floatingDockWindows.contains(dockWindow)) {
+            floatingDockWindows.add(dockWindow);
+            updateWindowMenu();
+        }
+    }
+
+    public void removeFloatingDockWindow(DockWindow dockWindow) {
+        floatingDockWindows.remove(dockWindow);
+        updateWindowMenu();
+    }
+
+    public List<DockWindow> getDockedDockWindows() {
+        return dockedDockWindows;
+    }
+
+    public void addDockedDockWindow(DockWindow dockWindow) {
+        if (!dockedDockWindows.contains(dockWindow)) {
+            dockedDockWindows.add(dockWindow);
+        }
+    }
+
+    public void removeDockedDockWindow(DockWindow dockWindow) {
+        dockedDockWindows.remove(dockWindow);
+    }
+
+    public void updateWindowMenu() {
+        mainWindowMenu.updateWindowMenu();
+    }
+
+    public boolean onCloseRequest() {
+        for (DockWindow dockWindow : new ArrayList<>(floatingDockWindows)) {
+            if (dockWindow.getWindow() != null) {
+                dockWindow.getWindow().close();
+            }
+        }
+
+        floatingDockWindows.clear();
+        PawPaint.getInstance().removeMainWindow(this);
+
+        return false;
     }
 }

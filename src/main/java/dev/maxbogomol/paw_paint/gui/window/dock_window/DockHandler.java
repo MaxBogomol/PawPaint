@@ -2,6 +2,7 @@ package dev.maxbogomol.paw_paint.gui.window.dock_window;
 
 import dev.maxbogomol.paw_paint.gui.widget.DockTabButton;
 import dev.maxbogomol.paw_paint.gui.widget.ResizableBox;
+import dev.maxbogomol.paw_paint.gui.window.MainWindow;
 import dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel.IDockPanel;
 import org.gnome.gdk.DragAction;
 import org.gnome.glib.GLib;
@@ -15,7 +16,8 @@ public class DockHandler {
     public static double DROP_EDGE = 0.25f;
     public static double DROP_MIN_SIZE = 128f;
 
-    private final Window mainWindow;
+    private final MainWindow mainWindow;
+
     private final Box mainWidgetBox;
 
     private final Map<MemorySegment, ResizableBox> resizableMap = new HashMap<>();
@@ -24,7 +26,7 @@ public class DockHandler {
 
     private boolean isScheduledCleanup = false;
 
-    public DockHandler(Window mainWindow, Widget centerWidget) {
+    public DockHandler(MainWindow mainWindow, Widget centerWidget) {
         this.mainWindow = mainWindow;
 
         mainWidgetBox = new Box(Orientation.HORIZONTAL, 0);

@@ -12,6 +12,8 @@ import org.gnome.gtk.Gtk;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 public class PawPaint {
@@ -24,6 +26,8 @@ public class PawPaint {
 
     private final Application application;
 
+    private final List<MainWindow> mainWindows = new ArrayList<>();
+
     public static BlendContext blendContext = BlendContext.create();
     public static LayerBoundsContext layerBoundsContext = LayerBoundsContext.create();
 
@@ -33,7 +37,8 @@ public class PawPaint {
             Languages.loadLanguage(Languages.getSystemLanguage());
 
             loadCssStyle();
-            MainWindow mainWindow = new MainWindow(application);
+
+            createNewWindow();
         });
     }
 
@@ -64,5 +69,31 @@ public class PawPaint {
 
     public Application getApplication() {
         return application;
+    }
+
+    public List<MainWindow> getMainWindows() {
+        return mainWindows;
+    }
+
+    public void addMainWindow(MainWindow mainWindow) {
+        if (!mainWindows.contains(mainWindow)) {
+            mainWindows.add(mainWindow);
+            updateMainWindowsMenu();
+        }
+    }
+
+    public void removeMainWindow(MainWindow mainWindow) {
+        mainWindows.remove(mainWindow);
+        updateMainWindowsMenu();
+    }
+
+    public void updateMainWindowsMenu() {
+        for (MainWindow mainWindow : mainWindows) {
+            mainWindow.updateWindowMenu();
+        }
+    }
+
+    public void createNewWindow() {
+        new MainWindow(application);
     }
 }

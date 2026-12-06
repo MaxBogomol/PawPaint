@@ -35,7 +35,6 @@ public class Languages {
 
     public static String getSystemLanguage() {
         String language = Locale.getDefault().getLanguage();
-        System.out.println(language);
 
         switch (language) {
             case "ru": return RU_RU;
