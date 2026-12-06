@@ -1,5 +1,6 @@
 package dev.maxbogomol.paw_paint.gui.menu;
 
+import dev.maxbogomol.paw_paint.gui.language.I18n;
 import org.gnome.gio.Menu;
 import org.gnome.gtk.*;
 
@@ -62,50 +63,50 @@ public class MainWindowMenu {
 
         //Window
         Menu windowMainMenu = new Menu();
-        windowMainMenu.append("Fullscreen", "win.toggle-fullscreen");
-        windowMainMenu.append("Transparent", "win.window-transparent");
+        windowMainMenu.append(I18n.get("menu.view.window.fullscreen"), "win.toggle-fullscreen");
+        windowMainMenu.append(I18n.get("menu.view.window.transparent"), "win.window-transparent");
 
         //Menu bar
         Menu menuBarMenu = new Menu();
 
         Menu menuBarPositionMenu = new Menu();
-        menuBarPositionMenu.append("Header", "win.window-menu-position::header");
-        menuBarPositionMenu.append("Window", "win.window-menu-position::window");
-        menuBarMenu.appendSection("Position", menuBarPositionMenu);
+        menuBarPositionMenu.append(I18n.get("menu.view.window.menu_bar.position.header"), "win.window-menu-position::header");
+        menuBarPositionMenu.append(I18n.get("menu.view.window.menu_bar.position.window"), "win.window-menu-position::window");
+        menuBarMenu.appendSection(I18n.get("menu.view.window.menu_bar.position"), menuBarPositionMenu);
         Menu menuBarStyleMenu = new Menu();
-        menuBarStyleMenu.append("Text", "win.window-menu-style::text");
-        menuBarStyleMenu.append("Icons", "win.window-menu-style::icons");
-        menuBarMenu.appendSection("Style", menuBarStyleMenu);
+        menuBarStyleMenu.append(I18n.get("menu.view.window.menu_bar.style.text"), "win.window-menu-style::text");
+        menuBarStyleMenu.append(I18n.get("menu.view.window.menu_bar.style.icons"), "win.window-menu-style::icons");
+        menuBarMenu.appendSection(I18n.get("menu.view.window.menu_bar.style"), menuBarStyleMenu);
 
-        windowMainMenu.appendSubmenu("Menu Bar", menuBarMenu);
+        windowMainMenu.appendSubmenu(I18n.get("menu.view.window.menu_bar"), menuBarMenu);
 
-        mainMenu.appendSection("Window", windowMainMenu);
+        mainMenu.appendSection(I18n.get("menu.view.window"), windowMainMenu);
 
         //Canvas
         Menu canvasMainMenu = new Menu();
 
         //View
         Menu viewMenu = new Menu();
-        viewMenu.append("Reset View", "win.canvas-reset-view");
+        viewMenu.append(I18n.get("menu.view.canvas.view.reset"), "win.canvas-reset-view");
         Menu viewCanvasMenu = new Menu();
-        viewCanvasMenu.append("Show All", "win.canvas-show-all");
+        viewCanvasMenu.append(I18n.get("menu.view.canvas.view.show_all"), "win.canvas-show-all");
         viewMenu.appendSection(null, viewCanvasMenu);
 
         //Position
         Menu positionMenu = new Menu();
-        positionMenu.append("Reset Position", "win.canvas-reset-position");
+        positionMenu.append(I18n.get("menu.view.canvas.position.reset"), "win.canvas-reset-position");
 
         //Zoom
         Menu zoomMenu = new Menu();
-        zoomMenu.append("Reset Zoom", "win.canvas-zoom-reset");
+        zoomMenu.append(I18n.get("menu.view.canvas.zoom.reset"), "win.canvas-zoom-reset");
         Menu zoomFreeMenu = new Menu();
-        zoomFreeMenu.append("Zoom In", "win.canvas-zoom-in");
-        zoomFreeMenu.append("Zoom Out", "win.canvas-zoom-out");
+        zoomFreeMenu.append(I18n.get("menu.view.canvas.zoom.in"), "win.canvas-zoom-in");
+        zoomFreeMenu.append(I18n.get("menu.view.canvas.zoom.out"), "win.canvas-zoom-out");
         zoomMenu.appendSection(null, zoomFreeMenu);
         Menu zoomFitMenu = new Menu();
-        zoomFitMenu.append("Fit to Window", "win.canvas-fit-to-window");
-        zoomFitMenu.append("Fit to Window Width", "win.canvas-fit-to-window-width");
-        zoomFitMenu.append("Fit to Window Height", "win.canvas-fit-to-window-height");
+        zoomFitMenu.append(I18n.get("menu.view.canvas.zoom.fit_window"), "win.canvas-fit-to-window");
+        zoomFitMenu.append(I18n.get("menu.view.canvas.zoom.fit_width"), "win.canvas-fit-to-window-width");
+        zoomFitMenu.append(I18n.get("menu.view.canvas.zoom.fit_height"), "win.canvas-fit-to-window-height");
         zoomMenu.appendSection(null, zoomFitMenu);
         Menu zoomFixedMenu = new Menu();
         zoomFixedMenu.append("16:1 (1600%)", "win.canvas-zoom-set-16-to-1");
@@ -119,43 +120,43 @@ public class MainWindowMenu {
         zoomFixedMenu.append("1:16 (6.25%)", "win.canvas-zoom-set-1-to-16");
         zoomMenu.appendSection(null, zoomFixedMenu);
         Menu zoomSetMenu = new Menu();
-        zoomSetMenu.append("Set Zoom", "win.canvas-zoom-set");
+        zoomSetMenu.append(I18n.get("menu.view.canvas.zoom.set"), "win.canvas-zoom-set");
         zoomMenu.appendSection(null, zoomSetMenu);
 
         //Rotation
         Menu rotationMenu = new Menu();
-        rotationMenu.append("Reset Rotation", "win.canvas-rotation-reset");
+        rotationMenu.append(I18n.get("menu.view.canvas.rotation.reset"), "win.canvas-rotation-reset");
         Menu rotationFreeMenu = new Menu();
-        rotationFreeMenu.append("Rotate 15° Clockwise", "win.canvas-rotate-cw-15");
-        rotationFreeMenu.append("Rotate 15° Counter-Clockwise", "win.canvas-rotate-ccw-15");
-        rotationFreeMenu.append("Rotate 90° Clockwise", "win.canvas-rotate-cw-90");
-        rotationFreeMenu.append("Rotate 90° Counter-Clockwise", "win.canvas-rotate-ccw-90");
-        rotationFreeMenu.append("Rotate 180°", "win.canvas-rotate-180");
+        rotationFreeMenu.append(I18n.get("menu.view.canvas.rotation.rotate_cw_15"), "win.canvas-rotate-cw-15");
+        rotationFreeMenu.append(I18n.get("menu.view.canvas.rotation.rotate_ccw_15"), "win.canvas-rotate-ccw-15");
+        rotationFreeMenu.append(I18n.get("menu.view.canvas.rotation.rotate_cw_90"), "win.canvas-rotate-cw-90");
+        rotationFreeMenu.append(I18n.get("menu.view.canvas.rotation.rotate_ccw_90"), "win.canvas-rotate-ccw-90");
+        rotationFreeMenu.append(I18n.get("menu.view.canvas.rotation.rotate_180"), "win.canvas-rotate-180");
         rotationMenu.appendSection(null, rotationFreeMenu);
         Menu rotationFixedMenu = new Menu();
-        rotationFixedMenu.append("Set Rotation to 0°", "win.canvas-rotation-set-0");
-        rotationFixedMenu.append("Set Rotation to 90°", "win.canvas-rotation-set-90");
-        rotationFixedMenu.append("Set Rotation to 180°", "win.canvas-rotation-set-180");
-        rotationFixedMenu.append("Set Rotation to 270°", "win.canvas-rotation-set-270");
+        rotationFixedMenu.append(I18n.get("menu.view.canvas.rotation.set_0"), "win.canvas-rotation-set-0");
+        rotationFixedMenu.append(I18n.get("menu.view.canvas.rotation.set_90"), "win.canvas-rotation-set-90");
+        rotationFixedMenu.append(I18n.get("menu.view.canvas.rotation.set_180"), "win.canvas-rotation-set-180");
+        rotationFixedMenu.append(I18n.get("menu.view.canvas.rotation.set_270"), "win.canvas-rotation-set-270");
         rotationMenu.appendSection(null, rotationFixedMenu);
         Menu rotationSetMenu = new Menu();
-        rotationSetMenu.append("Set Rotation", "win.canvas-rotation-set");
+        rotationSetMenu.append(I18n.get("menu.view.canvas.rotation.set"), "win.canvas-rotation-set");
         rotationMenu.appendSection(null, rotationSetMenu);
         Menu rotationSettingsMenu = new Menu();
-        rotationSettingsMenu.append("Snap Rotation on Touch", "win.canvas-touch-rotation-snap");
+        rotationSettingsMenu.append(I18n.get("menu.view.canvas.rotation.touch_snap"), "win.canvas-touch-rotation-snap");
         rotationMenu.appendSection(null, rotationSettingsMenu);
 
         //Flip
         Menu flipMenu = new Menu();
-        flipMenu.append("Reset Flip", "win.canvas-flip-reset");
+        flipMenu.append(I18n.get("menu.view.canvas.flip.reset"), "win.canvas-flip-reset");
         Menu flipSimpleMenu = new Menu();
-        flipSimpleMenu.append("Flip Horizontal", "win.canvas-flip-horizontal");
-        flipSimpleMenu.append("Flip Vertical", "win.canvas-flip-vertical");
+        flipSimpleMenu.append(I18n.get("menu.view.canvas.flip.horizontal"), "win.canvas-flip-horizontal");
+        flipSimpleMenu.append(I18n.get("menu.view.canvas.flip.vertical"), "win.canvas-flip-vertical");
         flipMenu.appendSection(null, flipSimpleMenu);
 
         //Tiles
         Menu tilesMenu = new Menu();
-        tilesMenu.append("Show Tiles", "win.canvas-show-tiles");
+        tilesMenu.append(I18n.get("menu.view.canvas.tiles.show"), "win.canvas-show-tiles");
         Menu tilesFixedMenu = new Menu();
         tilesFixedMenu.append("1x1", "win.canvas-tiles-set-1x1");
         tilesFixedMenu.append("3x3", "win.canvas-tiles-set-3x3");
@@ -176,13 +177,13 @@ public class MainWindowMenu {
         tilesVerticalFixedMenu.append("3x9", "win.canvas-tiles-set-3x9");
         tilesMenu.appendSection(null, tilesVerticalFixedMenu);
         Menu tilesSetMenu = new Menu();
-        tilesSetMenu.append("Set Tiles", "win.canvas-tiles-set");
+        tilesSetMenu.append(I18n.get("menu.view.canvas.tiles.set"), "win.canvas-tiles-set");
         tilesMenu.appendSection(null, tilesSetMenu);
 
         //Grid
         Menu gridMenu = new Menu();
-        gridMenu.append("Show Grid", "win.canvas-show-grid");
-        gridMenu.append("Bold Lines", "win.canvas-grid-bold-lines");
+        gridMenu.append(I18n.get("menu.view.canvas.grid.show"), "win.canvas-show-grid");
+        gridMenu.append(I18n.get("menu.view.canvas.grid.bold"), "win.canvas-grid-bold-lines");
         Menu gridFixedMenu = new Menu();
         gridFixedMenu.append("1x1", "win.canvas-grid-set-1x1");
         gridFixedMenu.append("8x8", "win.canvas-grid-set-8x8");
@@ -192,26 +193,26 @@ public class MainWindowMenu {
         gridFixedMenu.append("128x128", "win.canvas-grid-set-128x128");
         gridMenu.appendSection(null, gridFixedMenu);
         Menu gridSetMenu = new Menu();
-        gridSetMenu.append("Set Grid", "win.canvas-grid-set");
+        gridSetMenu.append(I18n.get("menu.view.canvas.grid.set"), "win.canvas-grid-set");
         gridMenu.appendSection(null, gridSetMenu);
 
         //Anchor points
         Menu anchorPointsMenu = new Menu();
-        anchorPointsMenu.append("Show Anchor Points", "win.canvas-show-anchor-points");
-        anchorPointsMenu.append("Drag Moving", "win.canvas-anchor-points-drag-moving");
-        anchorPointsMenu.append("Drag Rotating", "win.canvas-anchor-points-drag-rotating");
-        anchorPointsMenu.append("Touch", "win.canvas-anchor-points-touch");
+        anchorPointsMenu.append(I18n.get("menu.view.canvas.anchor_points.show"), "win.canvas-show-anchor-points");
+        anchorPointsMenu.append(I18n.get("menu.view.canvas.anchor_points.drag_moving"), "win.canvas-anchor-points-drag-moving");
+        anchorPointsMenu.append(I18n.get("menu.view.canvas.anchor_points.drag_rotating"), "win.canvas-anchor-points-drag-rotating");
+        anchorPointsMenu.append(I18n.get("menu.view.canvas.anchor_points.touch"), "win.canvas-anchor-points-touch");
 
-        canvasMainMenu.appendSubmenu("View", viewMenu);
-        canvasMainMenu.appendSubmenu("Position", positionMenu);
-        canvasMainMenu.appendSubmenu("Zoom", zoomMenu);
-        canvasMainMenu.appendSubmenu("Rotation", rotationMenu);
-        canvasMainMenu.appendSubmenu("Flip", flipMenu);
-        canvasMainMenu.appendSubmenu("Tiles", tilesMenu);
-        canvasMainMenu.appendSubmenu("Grid", gridMenu);
-        canvasMainMenu.appendSubmenu("Anchor Points", anchorPointsMenu);
+        canvasMainMenu.appendSubmenu(I18n.get("menu.view.canvas.view"), viewMenu);
+        canvasMainMenu.appendSubmenu(I18n.get("menu.view.canvas.position"), positionMenu);
+        canvasMainMenu.appendSubmenu(I18n.get("menu.view.canvas.zoom"), zoomMenu);
+        canvasMainMenu.appendSubmenu(I18n.get("menu.view.canvas.rotation"), rotationMenu);
+        canvasMainMenu.appendSubmenu(I18n.get("menu.view.canvas.flip"), flipMenu);
+        canvasMainMenu.appendSubmenu(I18n.get("menu.view.canvas.tiles"), tilesMenu);
+        canvasMainMenu.appendSubmenu(I18n.get("menu.view.canvas.grid"), gridMenu);
+        canvasMainMenu.appendSubmenu(I18n.get("menu.view.canvas.anchor_points"), anchorPointsMenu);
 
-        mainMenu.appendSection("Canvas", canvasMainMenu);
+        mainMenu.appendSection(I18n.get("menu.view.canvas"), canvasMainMenu);
 
         popoverMenu.setMenuModel(mainMenu);
         viewButton.setPopover(popoverMenu);
@@ -228,19 +229,19 @@ public class MainWindowMenu {
     }
 
     public void setTextMode() {
-        setTextMode(fileButton, "File");
-        setTextMode(editButton, "Edit");
-        setTextMode(viewButton, "View");
-        setTextMode(windowButton, "Windows");
-        setTextMode(helpButton, "Help");
+        setTextMode(fileButton, I18n.get("menu.file"));
+        setTextMode(editButton, I18n.get("menu.edit"));
+        setTextMode(viewButton, I18n.get("menu.view"));
+        setTextMode(windowButton, I18n.get("menu.window"));
+        setTextMode(helpButton, I18n.get("menu.help"));
     }
 
     public void setIconMode() {
-        setIconMode(fileButton, "document-open-symbolic", "File");
-        setIconMode(editButton, "document-edit-symbolic", "Edit");
-        setIconMode(viewButton, "view-reveal-symbolic", "View");
-        setIconMode(windowButton, "window-new-symbolic", "Window");
-        setIconMode(helpButton, "help-contents-symbolic", "Help");
+        setIconMode(fileButton, "document-open-symbolic", I18n.get("menu.file"));
+        setIconMode(editButton, "document-edit-symbolic", I18n.get("menu.edit"));
+        setIconMode(viewButton, "view-reveal-symbolic", I18n.get("menu.view"));
+        setIconMode(windowButton, "window-new-symbolic", I18n.get("menu.window"));
+        setIconMode(helpButton, "help-contents-symbolic", I18n.get("menu.help"));
     }
 
     private void setTextMode(MenuButton button, String text) {

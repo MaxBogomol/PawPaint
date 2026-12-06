@@ -144,9 +144,9 @@ public class MainWindow {
         dockWindow.addDockPanel(new SimpleDockPanel());
         dockWindow.addDockPanel(new SimpleDockPanel());
 
-        mainWindowViewActions.create();
-        mainWindowViewActions.createNotify();
-        mainWindowViewActions.createAccelerators();
+        mainWindowViewActions.init();
+        mainWindowViewActions.initNotifications();
+        mainWindowViewActions.initAccelerators();
 
         setMenuHeaderMode();
     }

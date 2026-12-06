@@ -38,7 +38,7 @@ public class MainWindowViewActions {
         this.mainWindow = mainWindow;
     }
 
-    public void create() {
+    public void init() {
         ApplicationWindow applicationWindow = mainWindow.getApplicationWindow();
 
         //Window
@@ -167,7 +167,7 @@ public class MainWindowViewActions {
         applicationWindow.addAction(canvasShowTouchAnchorPointsAction);
     }
 
-    public void createNotify() {
+    public void initNotifications() {
         ApplicationWindow applicationWindow = mainWindow.getApplicationWindow();
 
         applicationWindow.onNotify("fullscreened", _ -> {
@@ -187,7 +187,7 @@ public class MainWindowViewActions {
         });
     }
 
-    public void createAccelerators() {
+    public void initAccelerators() {
         PawPaint pawPaint = PawPaint.getInstance();
         Application application = pawPaint.getApplication();
 
