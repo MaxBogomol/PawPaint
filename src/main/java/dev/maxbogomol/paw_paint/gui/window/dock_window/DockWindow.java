@@ -463,6 +463,8 @@ public class DockWindow {
         } else {
             window.close();
             mainWidgetBox.unparent();
+            activeDockPanel = null;
+            onClose();
         }
     }
 
@@ -585,12 +587,16 @@ public class DockWindow {
         return false;
     }
 
-    public boolean onCloseRequest() {
+    public void onClose() {
         if (isWindow) {
             mainWindow.removeFloatingDockWindow(this);
         } else {
             mainWindow.removeDockedDockWindow(this);
         }
+    }
+
+    public boolean onCloseRequest() {
+        onClose();
         return false;
     }
 

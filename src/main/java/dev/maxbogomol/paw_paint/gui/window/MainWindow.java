@@ -245,6 +245,7 @@ public class MainWindow {
         }
 
         floatingDockWindows.clear();
+        dockedDockWindows.clear();
         PawPaint.getInstance().removeMainWindow(this);
 
         return false;
