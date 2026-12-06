@@ -1,10 +1,11 @@
 {
+  "language.en_us": "Английский",
+  "language.ru_ru": "Русский",
+
   "menu.file": "Файл",
   "menu.edit": "Правка",
-  "menu.view": "Вид",
-  "menu.window": "Окно",
-  "menu.help": "Справка",
 
+  "menu.view": "Вид",
   "menu.view.window": "Окно",
   "menu.view.window.fullscreen": "Полноэкранный режим",
   "menu.view.window.transparent": "Прозрачный фон",
@@ -59,6 +60,9 @@
   "menu.view.canvas.anchor_points.drag_rotating": "Поворот перетаскиванием",
   "menu.view.canvas.anchor_points.touch": "Касание",
 
+  "menu.window": "Окно",
+  "menu.help": "Справка",
+
   "dock_window.title": "Док-окно",
   "dock_window.settings": "Настройки",
   "dock_window.menu.menu": "Меню",
@@ -89,5 +93,12 @@
   "dock_window.menu.dock_panels": "Док-панели",
 
   "dock_panel.simple.title": "Простая док-панель",
-  "dock_panel.layers.title": "Слои"
+  "dock_panel.layers.title": "Слои",
+
+  "dialog.ok": "ОК",
+  "dialog.cancel": "Отмена",
+
+  "dialog.set_zoom.title": "Установить масштаб",
+  "dialog.set_zoom.zoom": "Масштаб",
+  "dialog.set_zoom.apply_current": "Применить к текущему"
 }

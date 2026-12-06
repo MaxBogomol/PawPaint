@@ -21,8 +21,8 @@ public class CanvasArea {
     private static final double PIXEL_GRID_ZOOM = 16.0f;
     private static final double BOLD_PIXEL_GRID_FACTOR = 5f;
 
-    private static final double MIN_ZOOM = 0.01f;
-    private static final double MAX_ZOOM = 256.0f;
+    public static final double MIN_ZOOM = 0.01f;
+    public static final double MAX_ZOOM = 256.0f;
     private static final double MIN_ZOOM_CLAMP_OFFSET = 128.0f;
     private static final double ZOOM_CLAMP_SCALE = 0.1f;
     private static final double ROTATION_ANGLE_LOCK = Math.toRadians(15.0f);
@@ -576,6 +576,10 @@ public class CanvasArea {
     private void onCanvasTouchEnd(Gesture gesture) {
         isTouchMoving = false;
         updateDrawingArea();
+    }
+
+    public double getZoom() {
+        return canvasZoom;
     }
 
     public boolean isFlipHorizontal() {

@@ -1,3 +1,11 @@
 .pawpaint-transparent-window {
     background-color: rgba(0, 0, 0, 0);
 }
+
+.pawpaint-dialog-content {
+    margin: 18px;
+}
+
+.pawpaint-dialog-actions {
+    margin-top: 6px;
+}

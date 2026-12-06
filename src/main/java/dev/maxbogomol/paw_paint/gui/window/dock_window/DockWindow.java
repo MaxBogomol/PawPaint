@@ -431,13 +431,12 @@ public class DockWindow {
         if (empty) {
             dockPanels.add(dockPanel);
             createTab(dockPanel);
+            setActiveDockPanel(dockPanel);
+            setupDockPanelListMenu();
         } else {
             dockPanels.add(index, dockPanel);
             recreateTabs();
         }
-
-        if (empty) setActiveDockPanel(dockPanel);
-        setupDockPanelListMenu();
     }
 
     public void removeDockPanel(IDockPanel dockPanel) {

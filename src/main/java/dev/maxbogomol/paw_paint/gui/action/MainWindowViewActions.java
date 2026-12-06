@@ -2,6 +2,7 @@ package dev.maxbogomol.paw_paint.gui.action;
 
 import dev.maxbogomol.paw_paint.PawPaint;
 import dev.maxbogomol.paw_paint.gui.window.MainWindow;
+import dev.maxbogomol.paw_paint.gui.window.dialog.canvas.SetZoomDialogWindow;
 import org.gnome.gio.SimpleAction;
 import org.gnome.glib.Variant;
 import org.gnome.gtk.Application;
@@ -80,6 +81,7 @@ public class MainWindowViewActions {
         registerAction(applicationWindow, "canvas-zoom-set-1-to-4", () -> mainWindow.getCanvasArea().setZoom(0.25f));
         registerAction(applicationWindow, "canvas-zoom-set-1-to-8", () -> mainWindow.getCanvasArea().setZoom(0.125f));
         registerAction(applicationWindow, "canvas-zoom-set-1-to-16", () -> mainWindow.getCanvasArea().setZoom(0.0625f));
+        registerAction(applicationWindow, "canvas-zoom-set", () -> new SetZoomDialogWindow(mainWindow));
 
         canvasTouchRotationSnapAction = SimpleAction.stateful("canvas-touch-rotation-snap", null, Variant.boolean_(true));
         canvasTouchRotationSnapAction.onChangeState(this::toggleTouchRotationSnap);

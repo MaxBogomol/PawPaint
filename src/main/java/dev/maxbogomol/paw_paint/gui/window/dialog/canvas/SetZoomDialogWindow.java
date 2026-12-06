@@ -1,0 +1,109 @@
+package dev.maxbogomol.paw_paint.gui.window.dialog.canvas;
+
+import dev.maxbogomol.paw_paint.gui.canvas.CanvasArea;
+import dev.maxbogomol.paw_paint.gui.language.I18n;
+import dev.maxbogomol.paw_paint.gui.window.MainWindow;
+import org.gnome.gtk.*;
+import org.gnome.pango.EllipsizeMode;
+
+public class SetZoomDialogWindow {
+    private final MainWindow mainWindow;
+
+    private final Window window;
+    private final Label titleLabel;
+    private final HeaderBar headerBar;
+
+    private final Box mainBox;
+    private final Box inputBox;
+    private final Box buttonBox;
+
+    private final Label zoomLabel;
+    private final SpinButton zoomSpinButton;
+    private final Label percentLabel;
+    private final CheckButton applyCheckButton;
+
+    private final Button cancelButton;
+    private final Button okButton;
+
+    public SetZoomDialogWindow(MainWindow mainWindow) {
+        this.mainWindow = mainWindow;
+
+        titleLabel = new Label();
+        titleLabel.setEllipsize(EllipsizeMode.END);
+        titleLabel.addCssClass("title");
+
+        headerBar = new HeaderBar();
+        headerBar.setTitleWidget(titleLabel);
+        headerBar.setShowTitleButtons(false);
+
+        mainBox = new Box(Orientation.VERTICAL, 12);
+        mainBox.addCssClass("pawpaint-dialog-content");
+
+        inputBox = new Box(Orientation.HORIZONTAL, 6);
+
+        zoomLabel = new Label(I18n.get("dialog.set_zoom.zoom"));
+
+        double minPercent = CanvasArea.MIN_ZOOM * 100.0f;
+        double maxPercent = CanvasArea.MAX_ZOOM * 100.0f;
+        double currentPercent = mainWindow.getCanvasArea().getZoom() * 100.0f;
+
+        Adjustment adjustment = new Adjustment(currentPercent, minPercent, maxPercent, 10.0f, 50.0f, 0.0f);
+        zoomSpinButton = new SpinButton(adjustment, 1.0f, 2);
+        zoomSpinButton.setHexpand(true);
+        zoomSpinButton.setNumeric(true);
+
+        percentLabel = new Label("%");
+
+        inputBox.append(zoomLabel);
+        inputBox.append(zoomSpinButton);
+        inputBox.append(percentLabel);
+
+        applyCheckButton = new CheckButton();
+        applyCheckButton.setLabel(I18n.get("dialog.set_zoom.apply_current"));
+        applyCheckButton.setHalign(Align.START);
+
+        buttonBox = new Box(Orientation.HORIZONTAL, 6);
+        buttonBox.setHalign(Align.END);
+        buttonBox.addCssClass("pawpaint-dialog-actions");
+
+        cancelButton = new Button();
+        cancelButton.setLabel(I18n.get("dialog.cancel"));
+
+        okButton = new Button();
+        okButton.setLabel(I18n.get("dialog.ok"));
+        okButton.addCssClass("suggested-action");
+
+        buttonBox.append(cancelButton);
+        buttonBox.append(okButton);
+
+        mainBox.append(inputBox);
+        mainBox.append(applyCheckButton);
+        mainBox.append(buttonBox);
+
+        window = new Window();
+        window.setTitlebar(headerBar);
+        window.setChild(mainBox);
+        window.setTransientFor(mainWindow.getApplicationWindow());
+        window.setModal(true);
+        window.present();
+
+        setTitle(I18n.get("dialog.set_zoom.title"));
+
+        cancelButton.onClicked(window::close);
+        okButton.onClicked(this::applyZoom);
+        zoomSpinButton.onActivate(this::applyZoom);
+    }
+
+    private void setTitle(String title) {
+        window.setTitle(title);
+        titleLabel.setText(title);
+    }
+
+    private void applyZoom() {
+        zoomSpinButton.update();
+        double zoom = zoomSpinButton.getValue() / 100.0f;
+        if (applyCheckButton.getActive()) zoom = mainWindow.getCanvasArea().getZoom() * zoom;
+        mainWindow.getCanvasArea().setZoom(zoom);
+        window.close();
+    }
+}

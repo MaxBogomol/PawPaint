@@ -1,10 +1,11 @@
 {
+  "language.en_us": "English",
+  "language.ru_ru": "Russian",
+
   "menu.file": "File",
   "menu.edit": "Edit",
-  "menu.view": "View",
-  "menu.window": "Window",
-  "menu.help": "Help",
 
+  "menu.view": "View",
   "menu.view.window": "Window",
   "menu.view.window.fullscreen": "Fullscreen",
   "menu.view.window.transparent": "Transparent",
@@ -59,6 +60,9 @@
   "menu.view.canvas.anchor_points.drag_rotating": "Drag Rotating",
   "menu.view.canvas.anchor_points.touch": "Touch",
 
+  "menu.window": "Window",
+  "menu.help": "Help",
+
   "dock_window.title": "Dock window",
   "dock_window.settings": "Settings",
   "dock_window.menu.menu": "Menu",
@@ -89,5 +93,12 @@
   "dock_window.menu.dock_panels": "Dock-panels",
 
   "dock_panel.simple.title": "Simple Dock Panel",
-  "dock_panel.layers.title": "Layers"
+  "dock_panel.layers.title": "Layers",
+
+  "dialog.ok": "OK",
+  "dialog.cancel": "Cancel",
+
+  "dialog.set_zoom.title": "Set Zoom",
+  "dialog.set_zoom.zoom": "Zoom",
+  "dialog.set_zoom.apply_current": "Apply to Current"
 }
