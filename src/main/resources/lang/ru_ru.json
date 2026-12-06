@@ -22,6 +22,7 @@
   "menu.view.canvas.view.show_all": "Показывать всё",
   "menu.view.canvas.position": "Расположение",
   "menu.view.canvas.position.reset": "Сбросить расположение",
+  "menu.view.canvas.position.set": "Установить расположение",
   "menu.view.canvas.zoom": "Масштаб",
   "menu.view.canvas.zoom.reset": "Сбросить масштаб",
   "menu.view.canvas.zoom.in": "Увеличить масштаб",
@@ -30,6 +31,7 @@
   "menu.view.canvas.zoom.fit_width": "Уместить по ширине окна",
   "menu.view.canvas.zoom.fit_height": "Уместить по высоте окна",
   "menu.view.canvas.zoom.set": "Установить масштаб",
+  "menu.view.canvas.zoom.set_ratio": "Установить соотношение",
   "menu.view.canvas.rotation": "Поворот",
   "menu.view.canvas.rotation.reset": "Сбросить поворот",
   "menu.view.canvas.rotation.rotate_cw_15": "Повернуть на 15° по часовой стрелке",
@@ -98,19 +100,28 @@
   "dialog.ok": "ОК",
   "dialog.cancel": "Отмена",
 
+  "dialog.set_position.title": "Установить расположение",
+  "dialog.set_position.x": "X:",
+  "dialog.set_position.y": "Y:",
+  "dialog.set_position.add_current": "Добавить к текущему",
+
   "dialog.set_zoom.title": "Установить масштаб",
-  "dialog.set_zoom.zoom": "Масштаб",
+  "dialog.set_zoom.zoom": "Масштаб:",
   "dialog.set_zoom.apply_current": "Применить к текущему",
 
+  "dialog.set_zoom_ratio.title": "Установить соотношение масштаба",
+  "dialog.set_zoom_ratio.ratio": "Соотношение:",
+  "dialog.set_zoom_ratio.apply_current": "Применить к текущему",
+
   "dialog.set_rotation.title": "Установить поворот",
-  "dialog.set_rotation.rotation": "Поворот",
+  "dialog.set_rotation.rotation": "Поворот:",
   "dialog.set_rotation.add_current": "Добавить к текущему",
 
   "dialog.set_tiles.title": "Установить плитки",
-  "dialog.set_tiles.width": "Ширина",
-  "dialog.set_tiles.height": "Высота",
+  "dialog.set_tiles.width": "Ширина:",
+  "dialog.set_tiles.height": "Высота:",
 
   "dialog.set_grid.title": "Установить сетку",
-  "dialog.set_grid.width": "Ширина",
-  "dialog.set_grid.height": "Высота"
+  "dialog.set_grid.width": "Ширина:",
+  "dialog.set_grid.height": "Высота:"
 }

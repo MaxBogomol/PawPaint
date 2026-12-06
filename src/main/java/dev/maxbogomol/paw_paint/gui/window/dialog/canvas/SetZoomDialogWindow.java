@@ -93,11 +93,22 @@ public class SetZoomDialogWindow {
         cancelButton.onClicked(window::close);
         okButton.onClicked(this::applyZoom);
         zoomSpinButton.onActivate(this::applyZoom);
+        applyCheckButton.onToggled(this::onApplyCheckButtonToggle);
     }
 
     private void setTitle(String title) {
         window.setTitle(title);
         titleLabel.setText(title);
+    }
+
+    private void onApplyCheckButtonToggle() {
+        if (applyCheckButton.getActive()) {
+            zoomSpinButton.setValue(100.0f);
+        } else {
+            double currentPercent = mainWindow.getCanvasArea().getZoom() * 100.0f;
+            zoomSpinButton.setValue(currentPercent);
+        }
+        zoomSpinButton.update();
     }
 
     private void applyZoom() {

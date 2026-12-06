@@ -578,6 +578,14 @@ public class CanvasArea {
         updateDrawingArea();
     }
 
+    public double getCanvasOffsetX() {
+        return canvasOffsetX;
+    }
+
+    public double getCanvasOffsetY() {
+        return canvasOffsetY;
+    }
+
     public double getZoom() {
         return canvasZoom;
     }
@@ -614,6 +622,13 @@ public class CanvasArea {
     public void resetPosition() {
         canvasOffsetX = 0.0f;
         canvasOffsetY = 0.0f;
+        updateDrawingArea();
+    }
+
+    public void setPosition(double x, double y) {
+        this.canvasOffsetX = x;
+        this.canvasOffsetY = y;
+        clampCanvasOffset();
         updateDrawingArea();
     }
 

@@ -22,6 +22,7 @@
   "menu.view.canvas.view.show_all": "Show All",
   "menu.view.canvas.position": "Position",
   "menu.view.canvas.position.reset": "Reset Position",
+  "menu.view.canvas.position.set": "Set Position",
   "menu.view.canvas.zoom": "Zoom",
   "menu.view.canvas.zoom.reset": "Reset Zoom",
   "menu.view.canvas.zoom.in": "Zoom In",
@@ -30,6 +31,7 @@
   "menu.view.canvas.zoom.fit_width": "Fit to Window Width",
   "menu.view.canvas.zoom.fit_height": "Fit to Window Height",
   "menu.view.canvas.zoom.set": "Set Zoom",
+  "menu.view.canvas.zoom.set_ratio": "Set Ratio",
   "menu.view.canvas.rotation": "Rotation",
   "menu.view.canvas.rotation.reset": "Reset Rotation",
   "menu.view.canvas.rotation.rotate_cw_15": "Rotate 15° Clockwise",
@@ -98,19 +100,28 @@
   "dialog.ok": "OK",
   "dialog.cancel": "Cancel",
 
+  "dialog.set_position.title": "Set Position",
+  "dialog.set_position.x": "X:",
+  "dialog.set_position.y": "Y:",
+  "dialog.set_position.add_current": "Add to Current",
+
   "dialog.set_zoom.title": "Set Zoom",
-  "dialog.set_zoom.zoom": "Zoom",
+  "dialog.set_zoom.zoom": "Zoom:",
   "dialog.set_zoom.apply_current": "Apply to Current",
 
+  "dialog.set_zoom_ratio.title": "Set Zoom Ratio",
+  "dialog.set_zoom_ratio.ratio": "Ratio:",
+  "dialog.set_zoom_ratio.apply_current": "Apply to Current",
+
   "dialog.set_rotation.title": "Set Rotation",
-  "dialog.set_rotation.rotation": "Rotation",
+  "dialog.set_rotation.rotation": "Rotation:",
   "dialog.set_rotation.add_current": "Add to Current",
 
   "dialog.set_tiles.title": "Set Tiles",
-  "dialog.set_tiles.width": "Width",
-  "dialog.set_tiles.height": "Height",
+  "dialog.set_tiles.width": "Width:",
+  "dialog.set_tiles.height": "Height:",
 
   "dialog.set_grid.title": "Set Grid",
-  "dialog.set_grid.width": "Width",
-  "dialog.set_grid.height": "Height"
+  "dialog.set_grid.width": "Width:",
+  "dialog.set_grid.height": "Height:"
 }

@@ -100,6 +100,18 @@ public class SetRotationDialogWindow {
         titleLabel.setText(title);
     }
 
+    private void onAddCheckButtonToggle() {
+        if (addCheckButton.getActive()) {
+            rotationSpinButton.setValue(0.0f);
+            adjustment.setLower(-360f);
+        } else {
+            double currentAngle = Math.toDegrees(mainWindow.getCanvasArea().getRotation());
+            rotationSpinButton.setValue(currentAngle);
+            adjustment.setLower(0.0f);
+        }
+        rotationSpinButton.update();
+    }
+
     private void applyRotation() {
         rotationSpinButton.update();
 
@@ -108,14 +120,5 @@ public class SetRotationDialogWindow {
 
         mainWindow.getCanvasArea().setRotation(Math.toRadians(rotation));
         window.close();
-    }
-
-    private void onAddCheckButtonToggle() {
-        if (addCheckButton.getActive()) {
-            adjustment.setLower(-360f);
-        } else {
-            adjustment.setLower(0.0f);
-        }
-        rotationSpinButton.update();
     }
 }

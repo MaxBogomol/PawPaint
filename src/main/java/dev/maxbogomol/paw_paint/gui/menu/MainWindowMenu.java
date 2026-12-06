@@ -94,7 +94,8 @@ public class MainWindowMenu {
 
         //Position
         Menu positionMenu = new Menu();
-        positionMenu.append(I18n.get("menu.view.canvas.position.reset"), "win.canvas-reset-position");
+        positionMenu.append(I18n.get("menu.view.canvas.position.reset"), "win.canvas-position-reset");
+        positionMenu.append(I18n.get("menu.view.canvas.position.set"), "win.canvas-position-set");
 
         //Zoom
         Menu zoomMenu = new Menu();
@@ -121,6 +122,7 @@ public class MainWindowMenu {
         zoomMenu.appendSection(null, zoomFixedMenu);
         Menu zoomSetMenu = new Menu();
         zoomSetMenu.append(I18n.get("menu.view.canvas.zoom.set"), "win.canvas-zoom-set");
+        zoomSetMenu.append(I18n.get("menu.view.canvas.zoom.set_ratio"), "win.canvas-zoom-set-ratio");
         zoomMenu.appendSection(null, zoomSetMenu);
 
         //Rotation
