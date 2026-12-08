@@ -3,9 +3,8 @@ package dev.maxbogomol.paw_paint.gui.window.dialog.canvas;
 import dev.maxbogomol.paw_paint.gui.language.I18n;
 import dev.maxbogomol.paw_paint.gui.window.MainWindow;
 import org.gnome.gtk.*;
-import org.gnome.pango.EllipsizeMode;
 
-public class SetTilesDialogWindow {
+public class ChangeGridDialogWindow {
     private final MainWindow mainWindow;
 
     private final Window window;
@@ -13,25 +12,23 @@ public class SetTilesDialogWindow {
     private final HeaderBar headerBar;
 
     private final Box mainBox;
+    private final Box inputBox;
     private final Grid inputGrid;
     private final Box buttonBox;
 
     private final Label widthLabel;
     private final SpinButton widthSpinButton;
-    private final Label widthTotalLabel;
 
     private final Label heightLabel;
     private final SpinButton heightSpinButton;
-    private final Label heightTotalLabel;
 
     private final Button cancelButton;
-    private final Button okButton;
+    private final Button applyButton;
 
-    public SetTilesDialogWindow(MainWindow mainWindow) {
+    public ChangeGridDialogWindow(MainWindow mainWindow) {
         this.mainWindow = mainWindow;
 
         titleLabel = new Label();
-        titleLabel.setEllipsize(EllipsizeMode.END);
         titleLabel.addCssClass("title");
 
         headerBar = new HeaderBar();
@@ -41,38 +38,32 @@ public class SetTilesDialogWindow {
         mainBox = new Box(Orientation.VERTICAL, 12);
         mainBox.addCssClass("pawpaint-dialog-content");
 
+        inputBox = new Box(Orientation.VERTICAL, 12);
+
         inputGrid = new Grid();
         inputGrid.addCssClass("pawpaint-dialog-grid");
 
-        widthLabel = new Label(I18n.get("dialog.set_tiles.width"));
+        widthLabel = new Label(I18n.get("dialog.canvas.change_grid.width"));
 
-        Adjustment widthAdjustment = new Adjustment(mainWindow.getCanvasArea().getTileStepX(), 0.0f, 64.0f, 1.0f, 5.0f, 0.0f);
+        Adjustment widthAdjustment = new Adjustment(mainWindow.getCanvasArea().getGridStepX(), 1.0f, 12800.0f, 1.0f, 16.0f, 0.0f);
         widthSpinButton = new SpinButton(widthAdjustment, 1.0f, 0);
         widthSpinButton.setHexpand(true);
         widthSpinButton.setNumeric(true);
 
-        widthTotalLabel = new Label();
-        widthTotalLabel.addCssClass("dim-label");
-        updateTotalLabel(widthSpinButton, widthTotalLabel);
-
         inputGrid.attach(widthLabel, 0, 0, 1, 1);
         inputGrid.attach(widthSpinButton, 1, 0, 1, 1);
-        inputGrid.attach(widthTotalLabel, 2, 0, 1, 1);
 
-        heightLabel = new Label(I18n.get("dialog.set_tiles.height"));
+        heightLabel = new Label(I18n.get("dialog.canvas.change_grid.height"));
 
-        Adjustment heightAdjustment = new Adjustment(mainWindow.getCanvasArea().getTileStepY(), 0.0f, 64.0f, 1.0f, 5.0f, 0.0f);
+        Adjustment heightAdjustment = new Adjustment(mainWindow.getCanvasArea().getGridStepY(), 1.0f, 12800.0f, 1.0f, 16.0f, 0.0f);
         heightSpinButton = new SpinButton(heightAdjustment, 1.0f, 0);
         widthSpinButton.setHexpand(true);
         widthSpinButton.setNumeric(true);
 
-        heightTotalLabel = new Label();
-        heightTotalLabel.addCssClass("dim-label");
-        updateTotalLabel(heightSpinButton, heightTotalLabel);
-
         inputGrid.attach(heightLabel, 0, 1, 1, 1);
         inputGrid.attach(heightSpinButton, 1, 1, 1, 1);
-        inputGrid.attach(heightTotalLabel, 2, 1, 1, 1);
+
+        inputBox.append(inputGrid);
 
         buttonBox = new Box(Orientation.HORIZONTAL, 6);
         buttonBox.setHalign(Align.END);
@@ -81,15 +72,21 @@ public class SetTilesDialogWindow {
         cancelButton = new Button();
         cancelButton.setLabel(I18n.get("dialog.cancel"));
 
-        okButton = new Button();
-        okButton.setLabel(I18n.get("dialog.ok"));
-        okButton.addCssClass("suggested-action");
+        applyButton = new Button();
+        applyButton.setLabel(I18n.get("dialog.apply"));
+        applyButton.addCssClass("suggested-action");
 
-        buttonBox.append(cancelButton);
-        buttonBox.append(okButton);
+        mainBox.append(inputBox);
 
-        mainBox.append(inputGrid);
-        mainBox.append(buttonBox);
+        if (true) {
+            headerBar.packStart(cancelButton);
+            headerBar.packEnd(applyButton);
+        } else {
+            buttonBox.append(cancelButton);
+            buttonBox.append(applyButton);
+
+            mainBox.append(buttonBox);
+        }
 
         window = new Window();
         window.setTitlebar(headerBar);
@@ -98,14 +95,12 @@ public class SetTilesDialogWindow {
         window.setModal(true);
         window.present();
 
-        setTitle(I18n.get("dialog.set_tiles.title"));
+        setTitle(I18n.get("dialog.canvas.change_grid.title"));
 
         cancelButton.onClicked(window::close);
-        okButton.onClicked(this::applyTiles);
-        widthSpinButton.onActivate(this::applyTiles);
-        heightSpinButton.onActivate(this::applyTiles);
-        widthSpinButton.onValueChanged(() -> updateTotalLabel(widthSpinButton, widthTotalLabel));
-        heightSpinButton.onValueChanged(() -> updateTotalLabel(heightSpinButton, heightTotalLabel));
+        applyButton.onClicked(this::applyGrid);
+        widthSpinButton.onActivate(heightSpinButton::grabFocus);
+        heightSpinButton.onActivate(this::applyGrid);
     }
 
     private void setTitle(String title) {
@@ -113,20 +108,14 @@ public class SetTilesDialogWindow {
         titleLabel.setText(title);
     }
 
-    private void updateTotalLabel(SpinButton spinButton, Label totalLabel) {
-        int step = spinButton.getValueAsInt();
-        int totalTiles = step * 2 + 1;
-        totalLabel.setText("(" + totalTiles + ")");
-    }
-
-    private void applyTiles() {
+    private void applyGrid() {
         widthSpinButton.update();
         heightSpinButton.update();
 
         int width = widthSpinButton.getValueAsInt();
         int height = heightSpinButton.getValueAsInt();
 
-        mainWindow.getCanvasArea().setTileSteps(width, height);
+        mainWindow.getCanvasArea().setGridSteps(width, height);
         window.close();
     }
 }

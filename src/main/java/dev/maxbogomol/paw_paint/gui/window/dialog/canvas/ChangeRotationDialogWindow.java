@@ -3,9 +3,8 @@ package dev.maxbogomol.paw_paint.gui.window.dialog.canvas;
 import dev.maxbogomol.paw_paint.gui.language.I18n;
 import dev.maxbogomol.paw_paint.gui.window.MainWindow;
 import org.gnome.gtk.*;
-import org.gnome.pango.EllipsizeMode;
 
-public class SetRotationDialogWindow {
+public class ChangeRotationDialogWindow {
     private final MainWindow mainWindow;
 
     private final Window window;
@@ -14,23 +13,25 @@ public class SetRotationDialogWindow {
 
     private final Box mainBox;
     private final Box inputBox;
+    private final Box inputRowBox;
+    private final Box checkRowBox;
     private final Box buttonBox;
 
     private final Label rotationLabel;
+    private final Label degreeLabel;
     private final Adjustment adjustment;
     private final SpinButton rotationSpinButton;
-    private final Label degreeLabel;
 
-    private final CheckButton addCheckButton;
+    private final Label toCurrentLabel;
+    private final CheckButton toCurrentCheckButton;
 
     private final Button cancelButton;
-    private final Button okButton;
+    private final Button applyButton;
 
-    public SetRotationDialogWindow(MainWindow mainWindow) {
+    public ChangeRotationDialogWindow(MainWindow mainWindow) {
         this.mainWindow = mainWindow;
 
         titleLabel = new Label();
-        titleLabel.setEllipsize(EllipsizeMode.END);
         titleLabel.addCssClass("title");
 
         headerBar = new HeaderBar();
@@ -40,9 +41,11 @@ public class SetRotationDialogWindow {
         mainBox = new Box(Orientation.VERTICAL, 12);
         mainBox.addCssClass("pawpaint-dialog-content");
 
-        inputBox = new Box(Orientation.HORIZONTAL, 6);
+        inputBox = new Box(Orientation.VERTICAL, 12);
 
-        rotationLabel = new Label(I18n.get("dialog.set_rotation.rotation"));
+        inputRowBox = new Box(Orientation.HORIZONTAL, 6);
+
+        rotationLabel = new Label(I18n.get("dialog.canvas.change_rotation.rotation"));
 
         double currentAngle = Math.toDegrees(mainWindow.getCanvasArea().getRotation());
 
@@ -53,14 +56,26 @@ public class SetRotationDialogWindow {
         rotationSpinButton.setWrap(true);
 
         degreeLabel = new Label("°");
+        degreeLabel.addCssClass("dim-label");
 
-        inputBox.append(rotationLabel);
-        inputBox.append(rotationSpinButton);
-        inputBox.append(degreeLabel);
+        inputRowBox.append(rotationLabel);
+        inputRowBox.append(degreeLabel);
+        inputRowBox.append(rotationSpinButton);
 
-        addCheckButton = new CheckButton();
-        addCheckButton.setLabel(I18n.get("dialog.set_rotation.add_current"));
-        addCheckButton.setHalign(Align.START);
+        checkRowBox = new Box(Orientation.HORIZONTAL, 0);
+
+        toCurrentLabel = new Label(I18n.get("dialog.canvas.change_rotation.to_current"));
+        toCurrentLabel.setXalign(0.0f);
+        toCurrentLabel.setHexpand(true);
+        toCurrentLabel.setHalign(Align.FILL);
+
+        toCurrentCheckButton = new CheckButton();
+
+        checkRowBox.append(toCurrentLabel);
+        checkRowBox.append(toCurrentCheckButton);
+
+        inputBox.append(inputRowBox);
+        inputBox.append(checkRowBox);
 
         buttonBox = new Box(Orientation.HORIZONTAL, 6);
         buttonBox.setHalign(Align.END);
@@ -69,16 +84,21 @@ public class SetRotationDialogWindow {
         cancelButton = new Button();
         cancelButton.setLabel(I18n.get("dialog.cancel"));
 
-        okButton = new Button();
-        okButton.setLabel(I18n.get("dialog.ok"));
-        okButton.addCssClass("suggested-action");
-
-        buttonBox.append(cancelButton);
-        buttonBox.append(okButton);
+        applyButton = new Button();
+        applyButton.setLabel(I18n.get("dialog.apply"));
+        applyButton.addCssClass("suggested-action");
 
         mainBox.append(inputBox);
-        mainBox.append(addCheckButton);
-        mainBox.append(buttonBox);
+
+        if (true) {
+            headerBar.packStart(cancelButton);
+            headerBar.packEnd(applyButton);
+        } else {
+            buttonBox.append(cancelButton);
+            buttonBox.append(applyButton);
+
+            mainBox.append(buttonBox);
+        }
 
         window = new Window();
         window.setTitlebar(headerBar);
@@ -87,12 +107,17 @@ public class SetRotationDialogWindow {
         window.setModal(true);
         window.present();
 
-        setTitle(I18n.get("dialog.set_rotation.title"));
+        setTitle(I18n.get("dialog.canvas.change_rotation.title"));
 
         cancelButton.onClicked(window::close);
-        okButton.onClicked(this::applyRotation);
+        applyButton.onClicked(this::applyRotation);
         rotationSpinButton.onActivate(this::applyRotation);
-        addCheckButton.onToggled(this::onAddCheckButtonToggle);
+
+        GestureClick labelGestureClick = new GestureClick();
+        labelGestureClick.onReleased((nPress, x, y) -> toCurrentCheckButton.setActive(!toCurrentCheckButton.getActive()));
+        toCurrentLabel.addController(labelGestureClick);
+
+        toCurrentCheckButton.onToggled(this::onAddCheckButtonToggle);
     }
 
     private void setTitle(String title) {
@@ -101,7 +126,7 @@ public class SetRotationDialogWindow {
     }
 
     private void onAddCheckButtonToggle() {
-        if (addCheckButton.getActive()) {
+        if (toCurrentCheckButton.getActive()) {
             rotationSpinButton.setValue(0.0f);
             adjustment.setLower(-360f);
         } else {
@@ -116,7 +141,7 @@ public class SetRotationDialogWindow {
         rotationSpinButton.update();
 
         double rotation = rotationSpinButton.getValue();
-        if (addCheckButton.getActive()) rotation = Math.toDegrees(mainWindow.getCanvasArea().getRotation()) + rotation;
+        if (toCurrentCheckButton.getActive()) rotation = Math.toDegrees(mainWindow.getCanvasArea().getRotation()) + rotation;
 
         mainWindow.getCanvasArea().setRotation(Math.toRadians(rotation));
         window.close();

@@ -3,9 +3,8 @@ package dev.maxbogomol.paw_paint.gui.window.dialog.canvas;
 import dev.maxbogomol.paw_paint.gui.language.I18n;
 import dev.maxbogomol.paw_paint.gui.window.MainWindow;
 import org.gnome.gtk.*;
-import org.gnome.pango.EllipsizeMode;
 
-public class SetPositionDialogWindow {
+public class ChangePositionDialogWindow {
     private final MainWindow mainWindow;
 
     private final Window window;
@@ -13,7 +12,9 @@ public class SetPositionDialogWindow {
     private final HeaderBar headerBar;
 
     private final Box mainBox;
+    private final Box inputBox;
     private final Grid inputGrid;
+    private final Box checkRowBox;
     private final Box buttonBox;
 
     private final Label xLabel;
@@ -22,16 +23,16 @@ public class SetPositionDialogWindow {
     private final Label yLabel;
     private final SpinButton ySpinButton;
 
-    private final CheckButton addCheckButton;
+    private final Label toCurrentLabel;
+    private final CheckButton toCurrentCheckButton;
 
     private final Button cancelButton;
-    private final Button okButton;
+    private final Button applyButton;
 
-    public SetPositionDialogWindow(MainWindow mainWindow) {
+    public ChangePositionDialogWindow(MainWindow mainWindow) {
         this.mainWindow = mainWindow;
 
         titleLabel = new Label();
-        titleLabel.setEllipsize(EllipsizeMode.END);
         titleLabel.addCssClass("title");
 
         headerBar = new HeaderBar();
@@ -41,6 +42,8 @@ public class SetPositionDialogWindow {
         mainBox = new Box(Orientation.VERTICAL, 12);
         mainBox.addCssClass("pawpaint-dialog-content");
 
+        inputBox = new Box(Orientation.VERTICAL, 12);
+
         inputGrid = new Grid();
         inputGrid.addCssClass("pawpaint-dialog-grid");
 
@@ -48,7 +51,7 @@ public class SetPositionDialogWindow {
         double currentX = mainWindow.getCanvasArea().getCanvasOffsetX() / zoom;
         double currentY = mainWindow.getCanvasArea().getCanvasOffsetY() / zoom;
 
-        xLabel = new Label(I18n.get("dialog.set_position.x"));
+        xLabel = new Label(I18n.get("dialog.canvas.change_position.x"));
 
         Adjustment xAdjustment = new Adjustment(currentX, -128000.0f, 128000.0f, 10.0f, 100.0f, 0.0f);
         xSpinButton = new SpinButton(xAdjustment, 1.0f, 2);
@@ -58,7 +61,7 @@ public class SetPositionDialogWindow {
         inputGrid.attach(xLabel, 0, 0, 1, 1);
         inputGrid.attach(xSpinButton, 1, 0, 1, 1);
 
-        yLabel = new Label(I18n.get("dialog.set_position.y"));
+        yLabel = new Label(I18n.get("dialog.canvas.change_position.y"));
 
         Adjustment yAdjustment = new Adjustment(currentY, -128000.0f, 128000.0f, 10.0f, 100.0f, 0.0f);
         ySpinButton = new SpinButton(yAdjustment, 1.0f, 2);
@@ -68,9 +71,20 @@ public class SetPositionDialogWindow {
         inputGrid.attach(yLabel, 0, 1, 1, 1);
         inputGrid.attach(ySpinButton, 1, 1, 1, 1);
 
-        addCheckButton = new CheckButton();
-        addCheckButton.setLabel(I18n.get("dialog.set_position.add_current"));
-        addCheckButton.setHalign(Align.START);
+        checkRowBox = new Box(Orientation.HORIZONTAL, 0);
+
+        toCurrentLabel = new Label(I18n.get("dialog.canvas.change_position.to_current"));
+        toCurrentLabel.setXalign(0.0f);
+        toCurrentLabel.setHexpand(true);
+        toCurrentLabel.setHalign(Align.FILL);
+
+        toCurrentCheckButton = new CheckButton();
+
+        checkRowBox.append(toCurrentLabel);
+        checkRowBox.append(toCurrentCheckButton);
+
+        inputBox.append(inputGrid);
+        inputBox.append(checkRowBox);
 
         buttonBox = new Box(Orientation.HORIZONTAL, 6);
         buttonBox.setHalign(Align.END);
@@ -79,16 +93,21 @@ public class SetPositionDialogWindow {
         cancelButton = new Button();
         cancelButton.setLabel(I18n.get("dialog.cancel"));
 
-        okButton = new Button();
-        okButton.setLabel(I18n.get("dialog.ok"));
-        okButton.addCssClass("suggested-action");
+        applyButton = new Button();
+        applyButton.setLabel(I18n.get("dialog.apply"));
+        applyButton.addCssClass("suggested-action");
 
-        buttonBox.append(cancelButton);
-        buttonBox.append(okButton);
+        mainBox.append(inputBox);
 
-        mainBox.append(inputGrid);
-        mainBox.append(addCheckButton);
-        mainBox.append(buttonBox);
+        if (true) {
+            headerBar.packStart(cancelButton);
+            headerBar.packEnd(applyButton);
+        } else {
+            buttonBox.append(cancelButton);
+            buttonBox.append(applyButton);
+
+            mainBox.append(buttonBox);
+        }
 
         window = new Window();
         window.setTitlebar(headerBar);
@@ -97,13 +116,18 @@ public class SetPositionDialogWindow {
         window.setModal(true);
         window.present();
 
-        setTitle(I18n.get("dialog.set_position.title"));
+        setTitle(I18n.get("dialog.canvas.change_position.title"));
 
         cancelButton.onClicked(window::close);
-        okButton.onClicked(this::applyPosition);
-        xSpinButton.onActivate(this::applyPosition);
+        applyButton.onClicked(this::applyPosition);
+        xSpinButton.onActivate(ySpinButton::grabFocus);
         ySpinButton.onActivate(this::applyPosition);
-        addCheckButton.onToggled(this::onAddCheckButtonToggle);
+
+        GestureClick labelGestureClick = new GestureClick();
+        labelGestureClick.onReleased((nPress, x, y) -> toCurrentCheckButton.setActive(!toCurrentCheckButton.getActive()));
+        toCurrentLabel.addController(labelGestureClick);
+
+        toCurrentCheckButton.onToggled(this::onAddCheckButtonToggle);
     }
 
     private void setTitle(String title) {
@@ -112,7 +136,7 @@ public class SetPositionDialogWindow {
     }
 
     private void onAddCheckButtonToggle() {
-        if (addCheckButton.getActive()) {
+        if (toCurrentCheckButton.getActive()) {
             xSpinButton.setValue(0.0f);
             ySpinButton.setValue(0.0f);
         } else {
@@ -134,7 +158,7 @@ public class SetPositionDialogWindow {
         double x = xSpinButton.getValue() * zoom;
         double y = ySpinButton.getValue() * zoom;
 
-        if (addCheckButton.getActive()) {
+        if (toCurrentCheckButton.getActive()) {
             x += mainWindow.getCanvasArea().getCanvasOffsetX();
             y += mainWindow.getCanvasArea().getCanvasOffsetY();
         }

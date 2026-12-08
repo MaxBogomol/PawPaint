@@ -68,7 +68,7 @@ public class MainWindowViewActions {
 
         //Position
         registerAction(applicationWindow, "canvas-position-reset", () -> mainWindow.getCanvasArea().resetPosition());
-        registerAction(applicationWindow, "canvas-position-set", () -> new SetPositionDialogWindow(mainWindow));
+        registerAction(applicationWindow, "canvas-position-set", () -> new ChangePositionDialogWindow(mainWindow));
 
         //Zoom
         registerAction(applicationWindow, "canvas-zoom-reset", () -> mainWindow.getCanvasArea().resetZoom());
@@ -86,8 +86,8 @@ public class MainWindowViewActions {
         registerAction(applicationWindow, "canvas-zoom-set-1-to-4", () -> mainWindow.getCanvasArea().setZoom(0.25f));
         registerAction(applicationWindow, "canvas-zoom-set-1-to-8", () -> mainWindow.getCanvasArea().setZoom(0.125f));
         registerAction(applicationWindow, "canvas-zoom-set-1-to-16", () -> mainWindow.getCanvasArea().setZoom(0.0625f));
-        registerAction(applicationWindow, "canvas-zoom-set", () -> new SetZoomDialogWindow(mainWindow));
-        registerAction(applicationWindow, "canvas-zoom-set-ratio", () -> new SetZoomRatioDialogWindow(mainWindow));
+        registerAction(applicationWindow, "canvas-zoom-set", () -> new ChangeZoomDialogWindow(mainWindow));
+        registerAction(applicationWindow, "canvas-zoom-set-ratio", () -> new ChangeZoomRatioDialogWindow(mainWindow));
 
         canvasTouchRotationSnapAction = SimpleAction.stateful("canvas-touch-rotation-snap", null, Variant.boolean_(true));
         canvasTouchRotationSnapAction.onChangeState(this::toggleTouchRotationSnap);
@@ -104,7 +104,7 @@ public class MainWindowViewActions {
         registerAction(applicationWindow, "canvas-rotation-set-90", () -> mainWindow.getCanvasArea().setRotation(Math.toRadians(90f)));
         registerAction(applicationWindow, "canvas-rotation-set-180", () -> mainWindow.getCanvasArea().setRotation(Math.toRadians(180f)));
         registerAction(applicationWindow, "canvas-rotation-set-270", () -> mainWindow.getCanvasArea().setRotation(Math.toRadians(270f)));
-        registerAction(applicationWindow, "canvas-rotation-set", () -> new SetRotationDialogWindow(mainWindow));
+        registerAction(applicationWindow, "canvas-rotation-set", () -> new ChangeRotationDialogWindow(mainWindow));
 
         //Flip
         registerAction(applicationWindow, "canvas-flip-reset", this::resetFlip);
@@ -132,7 +132,7 @@ public class MainWindowViewActions {
         registerAction(applicationWindow, "canvas-tiles-set-3x5", () -> setTileSteps(1, 2));
         registerAction(applicationWindow, "canvas-tiles-set-3x7", () -> setTileSteps(1, 3));
         registerAction(applicationWindow, "canvas-tiles-set-3x9", () -> setTileSteps(1, 4));
-        registerAction(applicationWindow, "canvas-tiles-set", () -> new SetTilesDialogWindow(mainWindow));
+        registerAction(applicationWindow, "canvas-tiles-set", () -> new ChangeTilesDialogWindow(mainWindow));
 
         //Grid
         canvasShowGridAction = SimpleAction.stateful("canvas-show-grid", null, Variant.boolean_(false));
@@ -147,7 +147,7 @@ public class MainWindowViewActions {
         registerAction(applicationWindow, "canvas-grid-set-32x32", () -> setGridSteps(32, 32));
         registerAction(applicationWindow, "canvas-grid-set-64x64", () -> setGridSteps(64, 64));
         registerAction(applicationWindow, "canvas-grid-set-128x128", () -> setGridSteps(128, 128));
-        registerAction(applicationWindow, "canvas-grid-set", () -> new SetGridDialogWindow(mainWindow));
+        registerAction(applicationWindow, "canvas-grid-set", () -> new ChangeGridDialogWindow(mainWindow));
 
         //Anchor Points
         canvasShowAnchorPointsAction = SimpleAction.stateful("canvas-show-anchor-points", null, Variant.boolean_(true));
