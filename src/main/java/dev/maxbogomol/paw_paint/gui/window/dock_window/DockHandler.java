@@ -5,7 +5,6 @@ import dev.maxbogomol.paw_paint.gui.widget.ResizableBox;
 import dev.maxbogomol.paw_paint.gui.window.MainWindow;
 import dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel.IDockPanel;
 import org.gnome.gdk.DragAction;
-import org.gnome.glib.GLib;
 import org.gnome.gobject.Value;
 import org.gnome.gtk.*;
 
@@ -22,9 +21,6 @@ public class DockHandler {
 
     private final Map<MemorySegment, ResizableBox> resizableMap = new HashMap<>();
     private final Map<MemorySegment, SplitBox> splitMap = new HashMap<>();
-    private final Set<MemorySegment> watchedWidgets = new HashSet<>();
-
-    private boolean isScheduledCleanup = false;
 
     public DockHandler(MainWindow mainWindow, Widget centerWidget) {
         this.mainWindow = mainWindow;
@@ -36,7 +32,6 @@ public class DockHandler {
         mainWidgetBox.append(centerWidget);
 
         setupDrop(centerWidget);
-        watchWidget(centerWidget);
     }
 
     public Box getMainWidgetBox() {
@@ -68,127 +63,130 @@ public class DockHandler {
                 splitBox.append(targetWidget);
                 splitBox.append(resizableBox);
             }
-
-            watchWidget(newWidget);
-            watchWidget(targetWidget);
         }
     }
 
-    private void watchWidget(Widget widget) {
-        if (widget == null) return;
-        MemorySegment handle = widget.handle();
-        if (handle.equals(mainWidgetBox.handle()) || !watchedWidgets.add(handle)) return;
-
-        widget.onNotify("parent", _ -> {
-            if (widget.getParent() == null) {
-                scheduleCleanup();
-            }
-        });
+    public void cleanupTree() {
+        cleanupNode(mainWidgetBox);
     }
 
-    public void scheduleCleanup() {
-        if (isScheduledCleanup) return;
-        isScheduledCleanup = true;
+    private Widget cleanupNode(Widget node) {
+        if (node == null) return null;
 
-        GLib.idleAdd(GLib.PRIORITY_DEFAULT_IDLE, () -> {
-            isScheduledCleanup = false;
-            cleanupTree(mainWidgetBox);
-            return false;
-        });
-    }
+        MemorySegment handle = node.handle();
 
-    private void cleanupTree(Widget widget) {
-        if (widget == null) return;
-
-        Widget child = widget.getFirstChild();
-        while (child != null) {
-            Widget next = child.getNextSibling();
-            cleanupTree(child);
-            child = next;
-        }
-
-        MemorySegment widgetHandle = widget.handle();
-
-        ResizableBox resizableBox = resizableMap.get(widgetHandle);
+        ResizableBox resizableBox = resizableMap.get(handle);
         if (resizableBox != null) {
-            if (resizableBox.getChild() == null) { //Empty ResizableBox
-                resizableMap.remove(widgetHandle);
+            Widget oldChild = resizableBox.getChild();
+            Widget newChild = cleanupNode(oldChild);
+
+            if (newChild == null) { //Remove child
+                resizableMap.remove(handle);
                 resizableBox.unparent();
+                return null;
             }
-            return;
+
+            ResizableBox innerResizableBox = resizableMap.get(newChild.handle());
+            if (innerResizableBox != null) { //If ResizableBox attachment
+                Widget innerWidget = innerResizableBox.getChild();
+                if (innerWidget != null) innerWidget.unparent();
+                resizableMap.remove(innerResizableBox.handle());
+                innerResizableBox.unparent();
+                newChild = innerWidget;
+
+                if (newChild == null) { //Remove child
+                    resizableMap.remove(handle);
+                    resizableBox.unparent();
+                    return null;
+                }
+            }
+
+            if (!oldChild.handle().equals(newChild.handle())) {
+                resizableBox.setChild(newChild); //Repackaging children
+            }
+
+            return resizableBox;
         }
 
-        SplitBox splitBox = splitMap.get(widgetHandle);
-        if (splitBox != null) {
-            Widget firstChild = splitBox.getFirstChild();
-            Widget lastChild = splitBox.getLastChild();
+        SplitBox splitBox = splitMap.get(handle);
+        boolean isRoot = handle.equals(mainWidgetBox.handle());
 
-            if (firstChild == null) { //Empty SplitBox
-                splitMap.remove(widgetHandle);
-                splitBox.unparent();
-                return;
-            } else if (firstChild.handle().equals(lastChild.handle())) { //One child in SplitBox
-                Widget grandParent = splitBox.getParent();
-                if (grandParent != null) {
-                    Widget prevSibling = splitBox.getPrevSibling();
-                    firstChild.unparent();
-                    splitMap.remove(widgetHandle);
+        if (splitBox != null || isRoot) {
+            Box box = (Box) node;
+            List<Widget> children = new ArrayList<>();
+
+            Widget child = box.getFirstChild();
+            while (child != null) { //Wash the children
+                Widget next = child.getNextSibling();
+                Widget cleanedChild = cleanupNode(child);
+                if (cleanedChild != null) children.add(cleanedChild);
+                child = next;
+            }
+
+            cleanBox(box, children); //Fix Box
+
+            if (splitBox != null) {
+                if (children.isEmpty()) { //Empty SplitBox
+                    splitMap.remove(handle);
+                    splitBox.unparent();
+                    return null;
+                }
+                if (children.size() == 1) { //Single child in SplitBox
+                    Widget singleChild = children.getFirst();
+                    singleChild.unparent();
+                    splitMap.remove(handle);
                     splitBox.unparent();
 
-                    if (grandParent instanceof Box grandParentBox) {
-                        grandParentBox.insertChildAfter(firstChild, prevSibling);
-                    } else {
-                        new Box(grandParent.handle()).insertChildAfter(firstChild, prevSibling);
+                    ResizableBox innerResizableBox = resizableMap.get(singleChild.handle());
+                    if (innerResizableBox != null && innerResizableBox.getChild() != null) { //If ResizableBox attachment
+                        Widget innerWidget = innerResizableBox.getChild();
+                        innerWidget.unparent();
+                        resizableMap.remove(innerResizableBox.handle());
+                        innerResizableBox.unparent();
+                        return cleanupNode(innerWidget);
                     }
 
-                    Widget grandGrandParent = grandParent.getParent();
-                    if (grandGrandParent != null && resizableMap.containsKey(grandGrandParent.handle())) {
-                        ResizableBox innerResizableBox = resizableMap.get(firstChild.handle());
-                        if (innerResizableBox != null) {
-                            Widget innerWidget = innerResizableBox.getChild();
-                            if (innerWidget != null) {
-                                innerWidget.unparent();
-                                resizableMap.remove(innerResizableBox.handle());
-                                innerResizableBox.unparent();
-                                new Box(grandParent.handle()).append(innerWidget);
-                            }
-                        }
-                    }
-
-                    cleanupTree(grandParent);
+                    return cleanupNode(singleChild);
                 }
-                return;
             }
+
+            cleanResizableBox(box); //Fix ResizableBox
         }
 
-        boolean isRoot = widgetHandle.equals(mainWidgetBox.handle());
-        if (isRoot || splitBox != null) {
-            Box box = (Box) widget;
-            Orientation orientation = box.getOrientation();
-            boolean expandingChild = false;
-            ResizableBox unwrapWidget = null;
+        return node;
+    }
 
-            for (Widget child1 = box.getFirstChild(); child1 != null; child1 = child1.getNextSibling()) {
-                ResizableBox resizableBox1 = resizableMap.get(child1.handle());
-                if (resizableBox1 == null || resizableBox1.getOrientation() != orientation) {
-                    expandingChild = true;
-                    break;
-                } else {
-                    unwrapWidget = resizableBox1;
-                }
-            }
+    private void cleanBox(Box box, List<Widget> children) {
+        Widget current = box.getFirstChild();
+        while (current != null) {
+            Widget next = current.getNextSibling();
+            current.unparent();
+            current = next;
+        }
+        for (Widget child : children) {
+            box.append(child);
+        }
+    }
 
-            if (!expandingChild && unwrapWidget != null) {
-                Widget innerWidget = unwrapWidget.getChild();
-                if (innerWidget != null) {
-                    Widget prevSibling = unwrapWidget.getPrevSibling();
-                    innerWidget.unparent();
-                    resizableMap.remove(unwrapWidget.handle());
-                    unwrapWidget.unparent();
-                    box.insertChildAfter(innerWidget, prevSibling);
-                    watchWidget(innerWidget);
-                }
-            }
+    private void cleanResizableBox(Box box) {
+        Orientation orientation = box.getOrientation();
+        ResizableBox unwrapWidget = null;
+
+        for (Widget child = box.getFirstChild(); child != null; child = child.getNextSibling()) {
+            ResizableBox resizableBox = resizableMap.get(child.handle());
+            if (resizableBox == null || resizableBox.getOrientation() != orientation) return;
+            unwrapWidget = resizableBox;
+        }
+
+        if (unwrapWidget != null && unwrapWidget.getChild() != null) {
+            Widget innerWidget = unwrapWidget.getChild();
+            Widget previousWidget = unwrapWidget.getPrevSibling();
+
+            innerWidget.unparent();
+            resizableMap.remove(unwrapWidget.handle());
+            unwrapWidget.unparent();
+
+            box.insertChildAfter(innerWidget, previousWidget);
         }
     }
 
@@ -240,8 +238,6 @@ public class DockHandler {
 
                 DockWindow newWindow = createDockWindow(targetWidget, side);
                 newWindow.addDockPanel(dockPanel);
-
-                cleanupTree(mainWidgetBox);
                 return true;
             }
         }

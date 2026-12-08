@@ -592,6 +592,7 @@ public class DockWindow {
             mainWindow.removeFloatingDockWindow(this);
         } else {
             mainWindow.removeDockedDockWindow(this);
+            mainWindow.getDockHandler().cleanupTree();
         }
     }
 

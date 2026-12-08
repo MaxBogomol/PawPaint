@@ -44,6 +44,7 @@ public class MainWindow {
 
     private MainWindowMenu mainWindowMenu;
     private CanvasArea canvasArea;
+    private DockHandler dockHandler;
 
     private final MainWindowViewActions mainWindowViewActions;
     private final MainWindowWindowActions mainWindowWindowActions;
@@ -135,7 +136,7 @@ public class MainWindow {
 
         mainBox.append(menuBox);
 
-        DockHandler dockHandler = new DockHandler(this, canvasArea.getMainWidgetBox());
+        dockHandler = new DockHandler(this, canvasArea.getMainWidgetBox());
 
         mainBox.append(dockHandler.getMainWidgetBox());
 
@@ -176,6 +177,10 @@ public class MainWindow {
 
     public CanvasArea getCanvasArea() {
         return canvasArea;
+    }
+
+    public DockHandler getDockHandler() {
+        return dockHandler;
     }
 
     public String getTitle() {
