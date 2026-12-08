@@ -16,6 +16,7 @@ public class MainWindowViewActions {
     private SimpleAction transparentWindowAction;
 
     private SimpleAction windowMenuPositionAction;
+    private SimpleAction windowMenuLayoutAction;
     private SimpleAction windowMenuStyleAction;
 
     private SimpleAction canvasShowAllAction;
@@ -52,6 +53,9 @@ public class MainWindowViewActions {
         //Menu
         windowMenuPositionAction = SimpleAction.stateful("window-menu-position", VariantTypes.STRING, Variant.string("header"));
         windowMenuPositionAction.onChangeState(this::setWindowMenuPosition);
+
+        windowMenuLayoutAction = SimpleAction.stateful("window-menu-layout", VariantTypes.STRING, Variant.string("expanded"));
+        windowMenuLayoutAction.onChangeState(this::setWindowMenuLayout);
 
         windowMenuStyleAction = SimpleAction.stateful("window-menu-style", VariantTypes.STRING, Variant.string("icons"));
         windowMenuStyleAction.onChangeState(this::setWindowMenuStyle);
@@ -161,6 +165,7 @@ public class MainWindowViewActions {
         applicationWindow.addAction(fullscreenAction);
         applicationWindow.addAction(transparentWindowAction);
         applicationWindow.addAction(windowMenuPositionAction);
+        applicationWindow.addAction(windowMenuLayoutAction);
         applicationWindow.addAction(windowMenuStyleAction);
         applicationWindow.addAction(canvasShowAllAction);
         applicationWindow.addAction(canvasFlipHorizontalAction);
@@ -247,6 +252,24 @@ public class MainWindowViewActions {
                 }
                 case "window": {
                     mainWindow.setMenuWindowMode();
+                    break;
+                }
+            }
+        }
+    }
+
+    private void setWindowMenuLayout(Variant value) {
+        if (value != null) {
+            String state = value.getString(null);
+            windowMenuLayoutAction.setState(Variant.string(state));
+
+            switch (state) {
+                case "expanded": {
+                    mainWindow.getMenu().setExpandedButtonMode();
+                    break;
+                }
+                case "compact": {
+                    mainWindow.getMenu().setCompactButtonMode();
                     break;
                 }
             }

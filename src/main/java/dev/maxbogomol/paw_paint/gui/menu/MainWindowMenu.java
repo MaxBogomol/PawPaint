@@ -15,11 +15,15 @@ public class MainWindowMenu {
     private final Box barBox;
     private final ScrolledWindow scrolledTabsBar;
 
+    private final MenuButton singleButton;
     private final MenuButton fileButton;
     private final MenuButton editButton;
     private final MenuButton viewButton;
     private final MenuButton windowButton;
     private final MenuButton helpButton;
+
+    private Menu viewMenu;
+    private Menu windowMenu;
 
     private Menu mainWindowsListMenu;
     private Menu dockWindowsListMenu;
@@ -39,12 +43,16 @@ public class MainWindowMenu {
         scrolledTabsBar.setPolicy(PolicyType.AUTOMATIC, PolicyType.NEVER);
         scrolledTabsBar.setHexpand(true);
 
+        singleButton = createTabButton();
+        singleButton.setVisible(false);
+
         fileButton = createTabButton();
         editButton = createTabButton();
         viewButton = createTabButton();
         windowButton = createTabButton();
         helpButton = createTabButton();
 
+        barBox.append(singleButton);
         barBox.append(fileButton);
         barBox.append(editButton);
         barBox.append(viewButton);
@@ -68,6 +76,7 @@ public class MainWindowMenu {
     private void createAllMenu() {
         createViewMenu();
         createWindowMenu();
+        createSingleMenu();
     }
 
     private void createViewMenu() {
@@ -88,6 +97,10 @@ public class MainWindowMenu {
         menuBarPositionMenu.append(I18n.get("menu.view.window.menu_bar.position.header"), "win.window-menu-position::header");
         menuBarPositionMenu.append(I18n.get("menu.view.window.menu_bar.position.window"), "win.window-menu-position::window");
         menuBarMenu.appendSection(I18n.get("menu.view.window.menu_bar.position"), menuBarPositionMenu);
+        Menu menuBarLayoutMenu = new Menu();
+        menuBarLayoutMenu.append(I18n.get("menu.view.window.menu_bar.layout.expanded"), "win.window-menu-layout::expanded");
+        menuBarLayoutMenu.append(I18n.get("menu.view.window.menu_bar.layout.compact"), "win.window-menu-layout::compact");
+        menuBarMenu.appendSection(I18n.get("menu.view.window.menu_bar.layout"), menuBarLayoutMenu);
         Menu menuBarStyleMenu = new Menu();
         menuBarStyleMenu.append(I18n.get("menu.view.window.menu_bar.style.text"), "win.window-menu-style::text");
         menuBarStyleMenu.append(I18n.get("menu.view.window.menu_bar.style.icons"), "win.window-menu-style::icons");
@@ -232,8 +245,9 @@ public class MainWindowMenu {
         mainMenu.appendSection(I18n.get("menu.view.canvas"), canvasMainMenu);
 
         popoverMenu.setMenuModel(mainMenu);
-
         viewButton.setPopover(popoverMenu);
+
+        this.viewMenu = mainMenu;
     }
 
     private void createWindowMenu() {
@@ -253,8 +267,9 @@ public class MainWindowMenu {
         mainMenu.appendSubmenu(I18n.get("menu.window.dock_windows"), dockWindowsListMenu);
 
         popoverMenu.setMenuModel(mainMenu);
-
         windowButton.setPopover(popoverMenu);
+
+        this.windowMenu = mainMenu;
     }
 
     public void updateWindowMenu() {
@@ -280,6 +295,21 @@ public class MainWindowMenu {
         }
     }
 
+    private void createSingleMenu() {
+        PopoverMenu popoverMenu = new PopoverMenu();
+        popoverMenu.setFlags(PopoverMenuFlags.NESTED);
+
+        Menu mainMenu = new Menu();
+
+        Menu allMenu = new Menu();
+        allMenu.appendSubmenu(I18n.get("menu.view"), viewMenu);
+        allMenu.appendSubmenu(I18n.get("menu.window"), windowMenu);
+        mainMenu.appendSection(null, allMenu);
+
+        popoverMenu.setMenuModel(allMenu);
+        singleButton.setPopover(popoverMenu);
+    }
+
     public void setHeaderMode() {
         scrolledTabsBar.unparent();
         headerBarBox.append(scrolledTabsBar);
@@ -290,7 +320,25 @@ public class MainWindowMenu {
         windowBarBox.append(scrolledTabsBar);
     }
 
+    public void setLayoutButtonMode(boolean single) {
+        singleButton.setVisible(single);
+        fileButton.setVisible(!single);
+        editButton.setVisible(!single);
+        viewButton.setVisible(!single);
+        windowButton.setVisible(!single);
+        helpButton.setVisible(!single);
+    }
+
+    public void setCompactButtonMode() {
+        setLayoutButtonMode(true);
+    }
+
+    public void setExpandedButtonMode() {
+        setLayoutButtonMode(false);
+    }
+
     public void setTextMode() {
+        setTextMode(singleButton, I18n.get("menu.menu"));
         setTextMode(fileButton, I18n.get("menu.file"));
         setTextMode(editButton, I18n.get("menu.edit"));
         setTextMode(viewButton, I18n.get("menu.view"));
@@ -299,6 +347,7 @@ public class MainWindowMenu {
     }
 
     public void setIconMode() {
+        setIconMode(singleButton, "open-menu-symbolic", I18n.get("menu.menu"));
         setIconMode(fileButton, "document-open-symbolic", I18n.get("menu.file"));
         setIconMode(editButton, "document-edit-symbolic", I18n.get("menu.edit"));
         setIconMode(viewButton, "view-reveal-symbolic", I18n.get("menu.view"));

@@ -2,6 +2,7 @@
   "language.en_us": "English",
   "language.ru_ru": "Russian",
 
+  "menu.menu": "Menu",
   "menu.file": "File",
   "menu.edit": "Edit",
 
@@ -13,6 +14,9 @@
   "menu.view.window.menu_bar.position": "Position",
   "menu.view.window.menu_bar.position.header": "Header",
   "menu.view.window.menu_bar.position.window": "Window",
+  "menu.view.window.menu_bar.layout": "Layout",
+  "menu.view.window.menu_bar.layout.expanded": "Expanded",
+  "menu.view.window.menu_bar.layout.compact": "Compact",
   "menu.view.window.menu_bar.style": "Style",
   "menu.view.window.menu_bar.style.text": "Text",
   "menu.view.window.menu_bar.style.icons": "Icons",

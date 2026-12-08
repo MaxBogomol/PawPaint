@@ -2,6 +2,7 @@
   "language.en_us": "Английский",
   "language.ru_ru": "Русский",
 
+  "menu.menu": "Меню",
   "menu.file": "Файл",
   "menu.edit": "Правка",
 
@@ -13,6 +14,9 @@
   "menu.view.window.menu_bar.position": "Расположение",
   "menu.view.window.menu_bar.position.header": "В заголовке",
   "menu.view.window.menu_bar.position.window": "В окне",
+  "menu.view.window.menu_bar.layout": "Вид",
+  "menu.view.window.menu_bar.layout.expanded": "Раздельный",
+  "menu.view.window.menu_bar.layout.compact": "Компактный",
   "menu.view.window.menu_bar.style": "Стиль",
   "menu.view.window.menu_bar.style.text": "Текст",
   "menu.view.window.menu_bar.style.icons": "Значки",
