@@ -9,6 +9,7 @@ import dev.maxbogomol.paw_paint.core.color.blend.BlendModes;
 import dev.maxbogomol.paw_paint.core.color.compose.ComposeModes;
 import dev.maxbogomol.paw_paint.core.color.format.ColorFormat;
 import dev.maxbogomol.paw_paint.core.color.format.ColorFormats;
+import dev.maxbogomol.paw_paint.gui.action.MainWindowSettingActions;
 import dev.maxbogomol.paw_paint.gui.action.MainWindowViewActions;
 import dev.maxbogomol.paw_paint.gui.action.MainWindowWindowActions;
 import dev.maxbogomol.paw_paint.gui.canvas.CanvasArea;
@@ -47,6 +48,7 @@ public class MainWindow {
     private DockHandler dockHandler;
 
     private final MainWindowViewActions mainWindowViewActions;
+    private final MainWindowSettingActions mainWindowSettingActions;
     private final MainWindowWindowActions mainWindowWindowActions;
 
     public MainWindow(Application application) {
@@ -70,6 +72,7 @@ public class MainWindow {
         mainWindowMenu = new MainWindowMenu(this);
 
         mainWindowViewActions = new MainWindowViewActions(this);
+        mainWindowSettingActions = new MainWindowSettingActions(this);
         mainWindowWindowActions = new MainWindowWindowActions(this);
 
         int size = 256;
@@ -159,6 +162,7 @@ public class MainWindow {
         mainWindowViewActions.initNotifications();
         mainWindowViewActions.initAccelerators();
         mainWindowViewActions.initDefault();
+        mainWindowSettingActions.init();
         mainWindowWindowActions.init();
 
         setMenuHeaderMode();

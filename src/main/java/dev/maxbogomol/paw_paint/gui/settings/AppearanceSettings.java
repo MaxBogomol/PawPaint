@@ -30,6 +30,18 @@ public class AppearanceSettings {
         public String getName() {
             return name;
         }
+
+        public static MainWindowMenuPosition of(String name) {
+            switch(name) {
+                case "header" -> {
+                    return HEADER;
+                }
+                case "window" -> {
+                    return WINDOW;
+                }
+            }
+            return HEADER;
+        }
     }
 
     public enum MainWindowMenuLayout implements NamedSettingEnum {
@@ -46,12 +58,23 @@ public class AppearanceSettings {
         public String getName() {
             return name;
         }
+
+        public static MainWindowMenuLayout of(String name) {
+            switch(name) {
+                case "expanded" -> {
+                    return EXPANDED;
+                }
+                case "compact" -> {
+                    return COMPACT;
+                }
+            }
+            return EXPANDED;
+        }
     }
 
     public enum MainWindowMenuStyle implements NamedSettingEnum {
         TEXT("text"),
         ICONS("icons");
-
 
         private final String name;
 
@@ -62,6 +85,18 @@ public class AppearanceSettings {
         @Override
         public String getName() {
             return name;
+        }
+
+        public static MainWindowMenuStyle of(String name) {
+            switch(name) {
+                case "text" -> {
+                    return TEXT;
+                }
+                case "icons" -> {
+                    return ICONS;
+                }
+            }
+            return ICONS;
         }
     }
 
@@ -78,6 +113,18 @@ public class AppearanceSettings {
         @Override
         public String getName() {
             return name;
+        }
+
+        public static DialogActionButtons of(String name) {
+            switch(name) {
+                case "header" -> {
+                    return HEADER;
+                }
+                case "bottom" -> {
+                    return BOTTOM;
+                }
+            }
+            return HEADER;
         }
     }
 }

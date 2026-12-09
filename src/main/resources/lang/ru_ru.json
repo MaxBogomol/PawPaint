@@ -7,6 +7,8 @@
   "unit.percent": "Проценты",
   "unit.percent.short": "%",
 
+  "window.settings.title": "Настройки",
+
   "menu.menu": "Меню",
   "menu.file": "Файл",
   "menu.edit": "Правка",
@@ -70,6 +72,9 @@
   "menu.view.canvas.anchor_points.drag_moving": "Перемещение перетаскиванием",
   "menu.view.canvas.anchor_points.drag_rotating": "Поворот перетаскиванием",
   "menu.view.canvas.anchor_points.touch": "Касание",
+
+  "menu.setting": "Настройка",
+  "menu.setting.configure": "Настроить...",
 
   "menu.window": "Окно",
   "menu.window.new_window": "Новое окно",

@@ -19,10 +19,12 @@ public class MainWindowMenu {
     private final MenuButton fileButton;
     private final MenuButton editButton;
     private final MenuButton viewButton;
+    private final MenuButton settingButton;
     private final MenuButton windowButton;
     private final MenuButton helpButton;
 
     private Menu viewMenu;
+    private Menu settingMenu;
     private Menu windowMenu;
 
     private Menu mainWindowsListMenu;
@@ -49,6 +51,7 @@ public class MainWindowMenu {
         fileButton = createTabButton();
         editButton = createTabButton();
         viewButton = createTabButton();
+        settingButton = createTabButton();
         windowButton = createTabButton();
         helpButton = createTabButton();
 
@@ -56,6 +59,7 @@ public class MainWindowMenu {
         barBox.append(fileButton);
         barBox.append(editButton);
         barBox.append(viewButton);
+        barBox.append(settingButton);
         barBox.append(windowButton);
         barBox.append(helpButton);
 
@@ -75,6 +79,7 @@ public class MainWindowMenu {
 
     private void createAllMenu() {
         createViewMenu();
+        createSettingMenu();
         createWindowMenu();
         createSingleMenu();
     }
@@ -250,6 +255,19 @@ public class MainWindowMenu {
         this.viewMenu = mainMenu;
     }
 
+    private void createSettingMenu() {
+        PopoverMenu popoverMenu = new PopoverMenu();
+        popoverMenu.setFlags(PopoverMenuFlags.NESTED);
+
+        Menu mainMenu = new Menu();
+        mainMenu.append(I18n.get("menu.setting.configure"), "win.open-settings");
+
+        popoverMenu.setMenuModel(mainMenu);
+        settingButton.setPopover(popoverMenu);
+
+        this.settingMenu = mainMenu;
+    }
+
     private void createWindowMenu() {
         PopoverMenu popoverMenu = new PopoverMenu();
         popoverMenu.setFlags(PopoverMenuFlags.NESTED);
@@ -303,6 +321,7 @@ public class MainWindowMenu {
 
         Menu allMenu = new Menu();
         allMenu.appendSubmenu(I18n.get("menu.view"), viewMenu);
+        allMenu.appendSubmenu(I18n.get("menu.setting"), settingMenu);
         allMenu.appendSubmenu(I18n.get("menu.window"), windowMenu);
         mainMenu.appendSection(null, allMenu);
 
@@ -342,6 +361,7 @@ public class MainWindowMenu {
         setTextMode(fileButton, I18n.get("menu.file"));
         setTextMode(editButton, I18n.get("menu.edit"));
         setTextMode(viewButton, I18n.get("menu.view"));
+        setTextMode(settingButton, I18n.get("menu.setting"));
         setTextMode(windowButton, I18n.get("menu.window"));
         setTextMode(helpButton, I18n.get("menu.help"));
     }
@@ -351,6 +371,7 @@ public class MainWindowMenu {
         setIconMode(fileButton, "document-open-symbolic", I18n.get("menu.file"));
         setIconMode(editButton, "document-edit-symbolic", I18n.get("menu.edit"));
         setIconMode(viewButton, "view-reveal-symbolic", I18n.get("menu.view"));
+        setIconMode(settingButton, "preferences-system-symbolic", I18n.get("menu.setting"));
         setIconMode(windowButton, "window-new-symbolic", I18n.get("menu.window"));
         setIconMode(helpButton, "help-contents-symbolic", I18n.get("menu.help"));
     }

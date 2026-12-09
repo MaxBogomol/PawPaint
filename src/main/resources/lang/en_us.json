@@ -7,6 +7,8 @@
   "unit.percent": "Percent",
   "unit.percent.short": "%",
 
+  "window.settings.title": "Settings",
+
   "menu.menu": "Menu",
   "menu.file": "File",
   "menu.edit": "Edit",
@@ -70,6 +72,9 @@
   "menu.view.canvas.anchor_points.drag_moving": "Drag Moving",
   "menu.view.canvas.anchor_points.drag_rotating": "Drag Rotating",
   "menu.view.canvas.anchor_points.touch": "Touch",
+
+  "menu.setting": "Setting",
+  "menu.setting.configure": "Configure...",
 
   "menu.window": "Window",
   "menu.window.new_window": "New Window",
