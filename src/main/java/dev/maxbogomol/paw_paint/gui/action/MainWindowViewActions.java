@@ -185,6 +185,9 @@ public class MainWindowViewActions {
     public void initNotifications() {
         ApplicationWindow applicationWindow = mainWindow.getApplicationWindow();
 
+        PawPaint pawPaint = PawPaint.getInstance();
+        AppearanceSettings appearanceSettings = pawPaint.getAppSettings().appearance;
+
         applicationWindow.onNotify("fullscreened", _ -> {
             boolean isFullscreen = applicationWindow.isFullscreen();
             Variant state = fullscreenAction.getState();
@@ -197,7 +200,7 @@ public class MainWindowViewActions {
             if (!isFullscreen) {
                 setWindowMenuPosition(windowMenuPositionAction.getState());
             } else {
-                mainWindow.setMenuWindowMode();
+                if (appearanceSettings.moveMenuToWindowInFullscreen) mainWindow.setMenuWindowMode();
             }
         });
     }
@@ -206,7 +209,7 @@ public class MainWindowViewActions {
         PawPaint pawPaint = PawPaint.getInstance();
         Application application = pawPaint.getApplication();
 
-        application.setAccelsForAction("win.toggle-fullscreen", new String[]{"F11"});
+        application.setAccelsForAction("win.window-fullscreen", new String[]{"F11"});
     }
 
     public void initDefault() {
@@ -215,9 +218,9 @@ public class MainWindowViewActions {
         CanvasSettings canvasSettings = pawPaint.getAppSettings().canvas;
 
         //Appearance
-        setWindowMenuPosition(Variant.string(appearanceSettings.mainWindowMenuPosition.getName()));
-        setWindowMenuLayout(Variant.string(appearanceSettings.mainWindowMenuLayout.getName()));
-        setWindowMenuStyle(Variant.string(appearanceSettings.mainWindowMenuStyle.getName()));
+        setWindowMenuPosition(Variant.string(appearanceSettings.menuPosition.getName()));
+        setWindowMenuLayout(Variant.string(appearanceSettings.menuLayout.getName()));
+        setWindowMenuStyle(Variant.string(appearanceSettings.menuStyle.getName()));
 
         //Canvas
         toggleShowAnchorPoints(Variant.boolean_(canvasSettings.showAnchorPoints));

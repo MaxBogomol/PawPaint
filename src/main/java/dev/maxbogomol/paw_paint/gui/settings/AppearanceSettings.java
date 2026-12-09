@@ -3,9 +3,10 @@ package dev.maxbogomol.paw_paint.gui.settings;
 import java.util.Locale;
 
 public class AppearanceSettings {
-    public MainWindowMenuPosition mainWindowMenuPosition = MainWindowMenuPosition.WINDOW;
-    public MainWindowMenuLayout mainWindowMenuLayout = MainWindowMenuLayout.EXPANDED;
-    public MainWindowMenuStyle mainWindowMenuStyle = MainWindowMenuStyle.ICONS;
+    public MenuPosition menuPosition = MenuPosition.WINDOW;
+    public MenuLayout menuLayout = MenuLayout.EXPANDED;
+    public MenuStyle menuStyle = MenuStyle.ICONS;
+    public boolean moveMenuToWindowInFullscreen = true;
 
     public DialogActionButtons dialogActionButtons = DialogActionButtons.HEADER;
 
@@ -16,13 +17,13 @@ public class AppearanceSettings {
         }
     }
 
-    public enum MainWindowMenuPosition implements NamedSettingEnum {
+    public enum MenuPosition implements NamedSettingEnum {
         HEADER("header"),
         WINDOW("window");
 
         private final String name;
 
-        MainWindowMenuPosition(String name) {
+        MenuPosition(String name) {
             this.name = name;
         }
 
@@ -31,7 +32,7 @@ public class AppearanceSettings {
             return name;
         }
 
-        public static MainWindowMenuPosition of(String name) {
+        public static MenuPosition of(String name) {
             switch(name) {
                 case "header" -> {
                     return HEADER;
@@ -44,13 +45,13 @@ public class AppearanceSettings {
         }
     }
 
-    public enum MainWindowMenuLayout implements NamedSettingEnum {
+    public enum MenuLayout implements NamedSettingEnum {
         EXPANDED("expanded"),
         COMPACT("compact");
 
         private final String name;
 
-        MainWindowMenuLayout(String name) {
+        MenuLayout(String name) {
             this.name = name;
         }
 
@@ -59,7 +60,7 @@ public class AppearanceSettings {
             return name;
         }
 
-        public static MainWindowMenuLayout of(String name) {
+        public static MenuLayout of(String name) {
             switch(name) {
                 case "expanded" -> {
                     return EXPANDED;
@@ -72,13 +73,13 @@ public class AppearanceSettings {
         }
     }
 
-    public enum MainWindowMenuStyle implements NamedSettingEnum {
+    public enum MenuStyle implements NamedSettingEnum {
         TEXT("text"),
         ICONS("icons");
 
         private final String name;
 
-        MainWindowMenuStyle(String name) {
+        MenuStyle(String name) {
             this.name = name;
         }
 
@@ -87,7 +88,7 @@ public class AppearanceSettings {
             return name;
         }
 
-        public static MainWindowMenuStyle of(String name) {
+        public static MenuStyle of(String name) {
             switch(name) {
                 case "text" -> {
                     return TEXT;

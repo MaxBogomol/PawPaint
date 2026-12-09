@@ -18,7 +18,6 @@ public class MainWindowSettingActions {
         registerAction(applicationWindow, "open-settings", () -> new SettingsWindow(mainWindow));
     }
 
-
     private void registerAction(ApplicationWindow applicationWindow, String name, Runnable callback) {
         SimpleAction action = new SimpleAction(name, null);
         action.onActivate(parameter -> callback.run());
