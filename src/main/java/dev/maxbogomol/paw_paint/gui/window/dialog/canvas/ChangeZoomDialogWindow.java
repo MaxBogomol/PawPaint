@@ -1,7 +1,9 @@
 package dev.maxbogomol.paw_paint.gui.window.dialog.canvas;
 
+import dev.maxbogomol.paw_paint.PawPaint;
 import dev.maxbogomol.paw_paint.gui.canvas.CanvasArea;
 import dev.maxbogomol.paw_paint.gui.language.I18n;
+import dev.maxbogomol.paw_paint.gui.settings.ViewSettings;
 import dev.maxbogomol.paw_paint.gui.window.MainWindow;
 import org.gnome.gtk.*;
 
@@ -91,16 +93,23 @@ public class ChangeZoomDialogWindow {
         applyButton.setLabel(I18n.get("dialog.apply"));
         applyButton.addCssClass("suggested-action");
 
-        mainBox.append(inputBox);
+        ViewSettings.DialogActionButtons dialogActionButtons = PawPaint.getInstance().getAppSettings().view.dialogActionButtons;
+        switch (dialogActionButtons) {
+            case HEADER: {
+                headerBar.packStart(cancelButton);
+                headerBar.packEnd(applyButton);
 
-        if (true) {
-            headerBar.packStart(cancelButton);
-            headerBar.packEnd(applyButton);
-        } else {
-            buttonBox.append(cancelButton);
-            buttonBox.append(applyButton);
+                mainBox.append(inputBox);
+                break;
+            }
+            case BOTTOM: {
+                buttonBox.append(cancelButton);
+                buttonBox.append(applyButton);
 
-            mainBox.append(buttonBox);
+                mainBox.append(inputBox);
+                mainBox.append(buttonBox);
+                break;
+            }
         }
 
         window = new Window();

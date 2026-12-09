@@ -1,6 +1,7 @@
 package dev.maxbogomol.paw_paint.gui.action;
 
 import dev.maxbogomol.paw_paint.PawPaint;
+import dev.maxbogomol.paw_paint.gui.settings.ViewSettings;
 import dev.maxbogomol.paw_paint.gui.window.MainWindow;
 import dev.maxbogomol.paw_paint.gui.window.dialog.canvas.*;
 import org.gnome.gio.SimpleAction;
@@ -204,6 +205,15 @@ public class MainWindowViewActions {
         Application application = pawPaint.getApplication();
 
         application.setAccelsForAction("win.toggle-fullscreen", new String[]{"F11"});
+    }
+
+    public void initDefault() {
+        PawPaint pawPaint = PawPaint.getInstance();
+        ViewSettings viewSettings = pawPaint.getAppSettings().view;
+
+        setWindowMenuPosition(Variant.string(viewSettings.mainWindowMenuPosition.getName()));
+        setWindowMenuLayout(Variant.string(viewSettings.mainWindowMenuLayout.getName()));
+        setWindowMenuStyle(Variant.string(viewSettings.mainWindowMenuStyle.getName()));
     }
 
     private void registerAction(ApplicationWindow applicationWindow, String name, Runnable callback) {

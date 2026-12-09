@@ -3,6 +3,7 @@ package dev.maxbogomol.paw_paint;
 import dev.maxbogomol.paw_paint.core.canvas.layer.LayerBoundsContext;
 import dev.maxbogomol.paw_paint.core.color.blend.BlendContext;
 import dev.maxbogomol.paw_paint.gui.language.Languages;
+import dev.maxbogomol.paw_paint.gui.settings.AppSettings;
 import dev.maxbogomol.paw_paint.gui.window.MainWindow;
 import org.gnome.gdk.Display;
 import org.gnome.gio.ApplicationFlags;
@@ -24,6 +25,8 @@ public class PawPaint {
 
     private final Application application;
 
+    private final AppSettings appSettings = new AppSettings();
+
     private final List<MainWindow> mainWindows = new ArrayList<>();
 
     public static BlendContext blendContext = BlendContext.create();
@@ -34,6 +37,9 @@ public class PawPaint {
 
         application.onStartup(() -> {
             Languages.loadLanguage(Languages.getSystemLanguage());
+
+            appSettings.initDefault();
+
             loadCssStyle();
         });
 
@@ -67,6 +73,10 @@ public class PawPaint {
 
     public Application getApplication() {
         return application;
+    }
+
+    public AppSettings getAppSettings() {
+        return appSettings;
     }
 
     public List<MainWindow> getMainWindows() {

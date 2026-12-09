@@ -158,6 +158,7 @@ public class MainWindow {
         mainWindowViewActions.init();
         mainWindowViewActions.initNotifications();
         mainWindowViewActions.initAccelerators();
+        mainWindowViewActions.initDefault();
         mainWindowWindowActions.init();
 
         setMenuHeaderMode();
