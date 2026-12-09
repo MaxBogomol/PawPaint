@@ -141,7 +141,7 @@ public class ChangeZoomRatioDialogWindow {
 
         cancelButton.onClicked(window::close);
         applyButton.onClicked(this::applyZoom);
-        leftSpinButton.onActivate(this::applyZoom);
+        leftSpinButton.onActivate(rightSpinButton::grabFocus);
         rightSpinButton.onActivate(this::applyZoom);
 
         leftSpinButton.onValueChanged(() -> updateTotalLabel(totalZoomLabel));
