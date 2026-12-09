@@ -1,9 +1,12 @@
 package dev.maxbogomol.paw_paint.gui.settings;
 
 public class AppSettings {
-    public ViewSettings view = new ViewSettings();
+    public GeneralSettings general = new GeneralSettings();
+    public AppearanceSettings appearance = new AppearanceSettings();
+    public CanvasSettings canvas = new CanvasSettings();
 
     public void initDefault() {
-        view.initDefault();
+        general.initDefault();
+        appearance.initDefault();
     }
 }

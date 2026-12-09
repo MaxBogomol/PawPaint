@@ -7,7 +7,9 @@ import dev.maxbogomol.paw_paint.gui.settings.AppSettings;
 import dev.maxbogomol.paw_paint.gui.window.MainWindow;
 import org.gnome.gdk.Display;
 import org.gnome.gio.ApplicationFlags;
-import org.gnome.gtk.*;
+import org.gnome.gtk.Application;
+import org.gnome.gtk.CssProvider;
+import org.gnome.gtk.Gtk;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -36,9 +38,9 @@ public class PawPaint {
         application = new Application(APPLICATION_ID, ApplicationFlags.DEFAULT_FLAGS);
 
         application.onStartup(() -> {
-            Languages.loadLanguage(Languages.getSystemLanguage());
-
             appSettings.initDefault();
+
+            Languages.loadLanguage(appSettings.general.language);
 
             loadCssStyle();
         });

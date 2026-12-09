@@ -2,7 +2,7 @@ package dev.maxbogomol.paw_paint.gui.window.dialog.canvas;
 
 import dev.maxbogomol.paw_paint.PawPaint;
 import dev.maxbogomol.paw_paint.gui.language.I18n;
-import dev.maxbogomol.paw_paint.gui.settings.ViewSettings;
+import dev.maxbogomol.paw_paint.gui.settings.AppearanceSettings;
 import dev.maxbogomol.paw_paint.gui.window.MainWindow;
 import org.gnome.gtk.*;
 
@@ -42,12 +42,12 @@ public class ChangePositionDialogWindow {
         headerBar.setShowTitleButtons(false);
 
         mainBox = new Box(Orientation.VERTICAL, 12);
-        mainBox.addCssClass("pawpaint-dialog-content");
+        mainBox.addCssClass("pawpaint-window-content");
 
         inputBox = new Box(Orientation.VERTICAL, 12);
 
         inputGrid = new Grid();
-        inputGrid.addCssClass("pawpaint-dialog-grid");
+        inputGrid.addCssClass("pawpaint-window-grid");
 
         double zoom = mainWindow.getCanvasArea().getZoom();
         double currentX = mainWindow.getCanvasArea().getCanvasOffsetX() / zoom;
@@ -92,7 +92,7 @@ public class ChangePositionDialogWindow {
         buttonBox.setVexpand(true);
         buttonBox.setHalign(Align.END);
         buttonBox.setValign(Align.END);
-        buttonBox.addCssClass("pawpaint-dialog-actions");
+        buttonBox.addCssClass("pawpaint-window-actions");
 
         cancelButton = new Button();
         cancelButton.setLabel(I18n.get("dialog.cancel"));
@@ -101,7 +101,7 @@ public class ChangePositionDialogWindow {
         applyButton.setLabel(I18n.get("dialog.apply"));
         applyButton.addCssClass("suggested-action");
 
-        ViewSettings.DialogActionButtons dialogActionButtons = PawPaint.getInstance().getAppSettings().view.dialogActionButtons;
+        AppearanceSettings.DialogActionButtons dialogActionButtons = PawPaint.getInstance().getAppSettings().appearance.dialogActionButtons;
         switch (dialogActionButtons) {
             case HEADER: {
                 headerBar.packStart(cancelButton);

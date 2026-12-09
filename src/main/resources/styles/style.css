@@ -2,14 +2,14 @@
     background-color: rgba(0, 0, 0, 0);
 }
 
-.pawpaint-dialog-content {
+.pawpaint-window-content {
     margin: 18px;
 }
 
-.pawpaint-dialog-grid {
+.pawpaint-window-grid {
     border-spacing: 6px 12px;
 }
 
-.pawpaint-dialog-actions {
+.pawpaint-window-actions {
     margin-top: 6px;
 }

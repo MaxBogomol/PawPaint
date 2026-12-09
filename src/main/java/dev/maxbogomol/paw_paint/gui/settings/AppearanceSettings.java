@@ -2,10 +2,10 @@ package dev.maxbogomol.paw_paint.gui.settings;
 
 import java.util.Locale;
 
-public class ViewSettings {
+public class AppearanceSettings {
     public MainWindowMenuPosition mainWindowMenuPosition = MainWindowMenuPosition.WINDOW;
     public MainWindowMenuLayout mainWindowMenuLayout = MainWindowMenuLayout.EXPANDED;
-    public MainWindowMenuStyle mainWindowMenuStyle = MainWindowMenuStyle.ICON;
+    public MainWindowMenuStyle mainWindowMenuStyle = MainWindowMenuStyle.ICONS;
 
     public DialogActionButtons dialogActionButtons = DialogActionButtons.HEADER;
 
@@ -50,7 +50,7 @@ public class ViewSettings {
 
     public enum MainWindowMenuStyle implements NamedSettingEnum {
         TEXT("text"),
-        ICON("icon");
+        ICONS("icons");
 
 
         private final String name;

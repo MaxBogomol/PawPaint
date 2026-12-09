@@ -1,7 +1,8 @@
 package dev.maxbogomol.paw_paint.gui.action;
 
 import dev.maxbogomol.paw_paint.PawPaint;
-import dev.maxbogomol.paw_paint.gui.settings.ViewSettings;
+import dev.maxbogomol.paw_paint.gui.settings.AppearanceSettings;
+import dev.maxbogomol.paw_paint.gui.settings.CanvasSettings;
 import dev.maxbogomol.paw_paint.gui.window.MainWindow;
 import dev.maxbogomol.paw_paint.gui.window.dialog.canvas.*;
 import org.gnome.gio.SimpleAction;
@@ -90,10 +91,6 @@ public class MainWindowViewActions {
         registerAction(applicationWindow, "canvas-zoom-set", () -> new ChangeZoomDialogWindow(mainWindow));
         registerAction(applicationWindow, "canvas-zoom-set-ratio", () -> new ChangeZoomRatioDialogWindow(mainWindow));
 
-        canvasTouchRotationSnapAction = SimpleAction.stateful("canvas-touch-rotation-snap", null, Variant.boolean_(true));
-        canvasTouchRotationSnapAction.onChangeState(this::toggleTouchRotationSnap);
-        applicationWindow.addAction(canvasTouchRotationSnapAction);
-
         //Rotation
         registerAction(applicationWindow, "canvas-rotation-reset", () -> mainWindow.getCanvasArea().resetRotation());
         registerAction(applicationWindow, "canvas-rotate-cw-15", () -> mainWindow.getCanvasArea().rotateBy(Math.toRadians(15f)));
@@ -106,6 +103,10 @@ public class MainWindowViewActions {
         registerAction(applicationWindow, "canvas-rotation-set-180", () -> mainWindow.getCanvasArea().setRotation(Math.toRadians(180f)));
         registerAction(applicationWindow, "canvas-rotation-set-270", () -> mainWindow.getCanvasArea().setRotation(Math.toRadians(270f)));
         registerAction(applicationWindow, "canvas-rotation-set", () -> new ChangeRotationDialogWindow(mainWindow));
+
+        canvasTouchRotationSnapAction = SimpleAction.stateful("canvas-touch-rotation-snap", null, Variant.boolean_(true));
+        canvasTouchRotationSnapAction.onChangeState(this::toggleTouchRotationSnap);
+        applicationWindow.addAction(canvasTouchRotationSnapAction);
 
         //Flip
         registerAction(applicationWindow, "canvas-flip-reset", this::resetFlip);
@@ -169,6 +170,7 @@ public class MainWindowViewActions {
         applicationWindow.addAction(windowMenuLayoutAction);
         applicationWindow.addAction(windowMenuStyleAction);
         applicationWindow.addAction(canvasShowAllAction);
+        applicationWindow.addAction(canvasTouchRotationSnapAction);
         applicationWindow.addAction(canvasFlipHorizontalAction);
         applicationWindow.addAction(canvasFlipVerticalAction);
         applicationWindow.addAction(canvasShowTilesAction);
@@ -209,11 +211,21 @@ public class MainWindowViewActions {
 
     public void initDefault() {
         PawPaint pawPaint = PawPaint.getInstance();
-        ViewSettings viewSettings = pawPaint.getAppSettings().view;
+        AppearanceSettings appearanceSettings = pawPaint.getAppSettings().appearance;
+        CanvasSettings canvasSettings = pawPaint.getAppSettings().canvas;
 
-        setWindowMenuPosition(Variant.string(viewSettings.mainWindowMenuPosition.getName()));
-        setWindowMenuLayout(Variant.string(viewSettings.mainWindowMenuLayout.getName()));
-        setWindowMenuStyle(Variant.string(viewSettings.mainWindowMenuStyle.getName()));
+        //Appearance
+        setWindowMenuPosition(Variant.string(appearanceSettings.mainWindowMenuPosition.getName()));
+        setWindowMenuLayout(Variant.string(appearanceSettings.mainWindowMenuLayout.getName()));
+        setWindowMenuStyle(Variant.string(appearanceSettings.mainWindowMenuStyle.getName()));
+
+        //Canvas
+        toggleShowAnchorPoints(Variant.boolean_(canvasSettings.showAnchorPoints));
+        toggleShowDragMovingAnchorPoints(Variant.boolean_(canvasSettings.showDragMovingAnchorPoints));
+        toggleShowDragRotatingAnchorPoints(Variant.boolean_(canvasSettings.showDragRotatingAnchorPoints));
+        toggleShowTouchAnchorPoints(Variant.boolean_(canvasSettings.showTouchAnchorPoints));
+
+        toggleTouchRotationSnap(Variant.boolean_(canvasSettings.touchRotationSnap));
     }
 
     private void registerAction(ApplicationWindow applicationWindow, String name, Runnable callback) {
