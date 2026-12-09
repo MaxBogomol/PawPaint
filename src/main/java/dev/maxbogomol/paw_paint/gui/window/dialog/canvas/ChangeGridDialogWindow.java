@@ -66,7 +66,9 @@ public class ChangeGridDialogWindow {
         inputBox.append(inputGrid);
 
         buttonBox = new Box(Orientation.HORIZONTAL, 6);
+        buttonBox.setVexpand(true);
         buttonBox.setHalign(Align.END);
+        buttonBox.setValign(Align.END);
         buttonBox.addCssClass("pawpaint-dialog-actions");
 
         cancelButton = new Button();

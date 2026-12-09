@@ -6,10 +6,10 @@
     margin: 18px;
 }
 
-.pawpaint-dialog-actions {
-    margin-top: 6px;
-}
-
 .pawpaint-dialog-grid {
     border-spacing: 6px 12px;
+}
+
+.pawpaint-dialog-actions {
+    margin-top: 6px;
 }
