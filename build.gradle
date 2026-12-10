@@ -135,6 +135,7 @@ tasks.register('buildLinuxAppImage-aarch64', Exec) {
 
 tasks.register('createWindowsLibs') {
     group = 'release create'
+
     doLast {
         def msys64 = "C:/msys64"
         def ucrt64 = "${msys64}/ucrt64"
@@ -143,7 +144,7 @@ tasks.register('createWindowsLibs') {
         delete targetDir
         targetDir.mkdirs()
 
-        def dlls = [
+        def libs = [
                 "libgtk-4-1.dll",
                 "librsvg-2-2.dll",
                 "libgstplay-1.0-0.dll"
@@ -169,21 +170,21 @@ tasks.register('createWindowsLibs') {
                 "hicolor/index.theme"
         ]
 
-        def allDlls = new HashSet<String>(dlls)
+        def allLibs = new HashSet<String>(libs)
         def bin = new File(ucrt64, "bin")
         def ldd = file("${msys64}/usr/bin/ldd.exe")
-        def cmd = [ldd.absolutePath] + dlls.collect { new File(bin, it).absolutePath }
+        def cmd = [ldd.absolutePath] + allLibs.collect { new File(bin, it).absolutePath }
 
         def process = new ProcessBuilder(cmd).directory(bin).start()
         process.inputStream.eachLine { line ->
             def m = (line =~ /([^\s]+\.dll)\s+=>\s+\/ucrt64\/bin\//)
-            if (m.find()) allDlls.add(m.group(1))
+            if (m.find()) allLibs.add(m.group(1))
         }
         process.waitFor()
 
         project.copy {
             from(bin)
-            include(allDlls)
+            include(allLibs)
             include("gdbus.exe")
             into(targetDir)
         }
@@ -262,6 +263,12 @@ tasks.register('createWindowsInstaller', Exec) {
         delete "${buildDir}/build/windows-installer"
     }
 
+    def contentArgs = []
+    file("${projectDir}/config/windows/lib").listFiles()?.each { f ->
+        contentArgs.add('--app-content')
+        contentArgs.add(f.absolutePath)
+    }
+
     executable = "${System.getProperty('java.home')}/bin/jpackage"
     args = [
             '--type', 'exe',
@@ -275,8 +282,7 @@ tasks.register('createWindowsInstaller', Exec) {
             '--main-class', "dev.maxbogomol.paw_paint.Main",
             '--dest', "${buildDir}/build/windows-installer",
             '--java-options', '--enable-native-access=ALL-UNNAMED',
-            '--java-options', '-Djava.library.path=$APPDIR/../lib/bin',
-            '--app-content', "${projectDir}/config/windows/lib",
+            '--java-options', '-Djava.library.path=$APPDIR/..',
             '--win-dir-chooser',
             '--win-menu',
             '--win-shortcut',
@@ -284,7 +290,7 @@ tasks.register('createWindowsInstaller', Exec) {
             '--win-help-url', "${win_help_url}",
             '--win-update-url', "${win_update_url}",
             '--win-upgrade-uuid', "${win_upgrade_uuid}"
-    ]
+    ] + contentArgs
 }
 
 tasks.register('buildWindowsInstaller-x86_64', Zip) {
