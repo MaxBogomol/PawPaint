@@ -5,6 +5,7 @@ import dev.maxbogomol.paw_paint.gui.widget.ResizableBox;
 import dev.maxbogomol.paw_paint.gui.window.MainWindow;
 import dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel.IDockPanel;
 import org.gnome.gdk.DragAction;
+import org.gnome.glib.GLib;
 import org.gnome.gobject.Value;
 import org.gnome.gtk.*;
 
@@ -233,12 +234,15 @@ public class DockHandler {
                 if (dockWindow != null) {
                     if (dockWindow.getMainWidgetBox().handle().equals(targetWidget.handle()) && dockWindow.getDockPanels().size() == 1) return false;
                     if (!dockWindow.getDockPanels().contains(dockPanel)) return false;
-                    dockWindow.removeDockPanel(dockPanel);
-                }
 
-                DockWindow newWindow = createDockWindow(targetWidget, side);
-                newWindow.addDockPanel(dockPanel);
-                return true;
+                    GLib.idleAdd(GLib.PRIORITY_DEFAULT, () -> {
+                        dockWindow.removeDockPanel(dockPanel);
+                        DockWindow newWindow = createDockWindow(targetWidget, side);
+                        newWindow.addDockPanel(dockPanel);
+                        return false;
+                    });
+                    return true;
+                }
             }
         }
         return false;
