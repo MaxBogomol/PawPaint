@@ -416,6 +416,18 @@ public class DockWindow {
         icon.setTooltipMarkup(title);
     }
 
+    public void updateLanguage() {
+        settingsButton.setTooltipText(I18n.get("dock_window.settings"));
+        createSettingsMenu();
+
+        for (IDockPanel dockPanel : dockPanels) {
+            dockPanel.updateLanguage();
+        }
+
+        recreateTabs();
+        if (activeDockPanel != null) setActiveDockPanel(activeDockPanel);
+    }
+
     public void setActiveDockPanel(IDockPanel dockPanel) {
         activeDockPanel = dockPanel;
         icon.setIconName(dockPanel.getIcon());

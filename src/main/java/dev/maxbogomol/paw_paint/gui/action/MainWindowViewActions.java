@@ -1,6 +1,7 @@
 package dev.maxbogomol.paw_paint.gui.action;
 
 import dev.maxbogomol.paw_paint.PawPaint;
+import dev.maxbogomol.paw_paint.gui.language.Languages;
 import dev.maxbogomol.paw_paint.gui.settings.AppearanceSettings;
 import dev.maxbogomol.paw_paint.gui.settings.CanvasSettings;
 import dev.maxbogomol.paw_paint.gui.window.MainWindow;
@@ -439,5 +440,11 @@ public class MainWindowViewActions {
             mainWindow.getCanvasArea().setShowTouchAnchorPoints(state);
             if (state) enableShowAnchorPoints();
         }
+    }
+
+    public boolean isWindowMenuText() {
+        Variant state = windowMenuStyleAction.getState();
+        if (state != null) return state.getBoolean();
+        return false;
     }
 }

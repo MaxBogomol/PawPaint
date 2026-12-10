@@ -18,4 +18,6 @@ public interface IDockPanel {
     default Menu getMenu() {
         return null;
     }
+
+    default void updateLanguage() {}
 }

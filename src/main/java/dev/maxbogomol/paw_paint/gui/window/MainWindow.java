@@ -247,6 +247,20 @@ public class MainWindow {
         mainWindowMenu.updateWindowMenu();
     }
 
+    public void updateLanguage() {
+        mainWindowMenu.updateLanguage();
+        if (mainWindowViewActions.isWindowMenuText()) {
+            mainWindowMenu.setTextMode();
+        }
+
+        for (DockWindow dockWindow : floatingDockWindows) {
+            dockWindow.updateLanguage();
+        }
+        for (DockWindow dockWindow : dockedDockWindows) {
+            dockWindow.updateLanguage();
+        }
+    }
+
     public boolean onCloseRequest() {
         for (DockWindow dockWindow : new ArrayList<>(floatingDockWindows)) {
             if (dockWindow.getWindow() != null) {

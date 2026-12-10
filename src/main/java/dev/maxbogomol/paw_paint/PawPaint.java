@@ -103,6 +103,14 @@ public class PawPaint {
         }
     }
 
+    public void updateWindowsLanguage() {
+        Languages.loadLanguage(appSettings.general.language);
+
+        for (MainWindow mainWindow : mainWindows) {
+            mainWindow.updateLanguage();
+        }
+    }
+
     public void createNewWindow() {
         new MainWindow(application);
     }

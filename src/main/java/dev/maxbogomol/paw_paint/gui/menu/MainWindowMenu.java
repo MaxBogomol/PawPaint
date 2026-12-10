@@ -329,6 +329,10 @@ public class MainWindowMenu {
         singleButton.setPopover(popoverMenu);
     }
 
+    public void updateLanguage() {
+        createAllMenu();
+    }
+
     public void setHeaderMode() {
         scrolledTabsBar.unparent();
         headerBarBox.append(scrolledTabsBar);
@@ -344,6 +348,7 @@ public class MainWindowMenu {
         fileButton.setVisible(!single);
         editButton.setVisible(!single);
         viewButton.setVisible(!single);
+        settingButton.setVisible(!single);
         windowButton.setVisible(!single);
         helpButton.setVisible(!single);
     }
