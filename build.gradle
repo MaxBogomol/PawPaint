@@ -133,12 +133,98 @@ tasks.register('buildLinuxAppImage-aarch64', Exec) {
     ]
 }
 
+tasks.register('createWindowsLibs') {
+    group = 'release create'
+    doLast {
+        def msys64 = "C:/msys64"
+        def ucrt64 = "${msys64}/ucrt64"
+
+        def targetDir = file("${projectDir}/config/windows/lib")
+        delete targetDir
+        targetDir.mkdirs()
+
+        def dlls = [
+                "libgtk-4-1.dll",
+                "librsvg-2-2.dll",
+                "libgstplay-1.0-0.dll"
+        ]
+
+        def imageTypes = [
+                "*gif*.dll",
+                "*ico*.dll",
+                "*jpeg*.dll",
+                "*png*.dll",
+                "*svg*.dll"
+        ]
+
+        def schemas = [
+                "gschemas.compiled"
+        ]
+
+        def icons = [
+                "Adwaita/index.theme",
+                "Adwaita/cursors/**",
+                "Adwaita/scalable/**",
+                "Adwaita/symbolic/**",
+                "hicolor/index.theme"
+        ]
+
+        def allDlls = new HashSet<String>(dlls)
+        def bin = new File(ucrt64, "bin")
+        def ldd = file("${msys64}/usr/bin/ldd.exe")
+        def cmd = [ldd.absolutePath] + dlls.collect { new File(bin, it).absolutePath }
+
+        def process = new ProcessBuilder(cmd).directory(bin).start()
+        process.inputStream.eachLine { line ->
+            def m = (line =~ /([^\s]+\.dll)\s+=>\s+\/ucrt64\/bin\//)
+            if (m.find()) allDlls.add(m.group(1))
+        }
+        process.waitFor()
+
+        project.copy {
+            from(bin)
+            include(allDlls)
+            include("gdbus.exe")
+            into(targetDir)
+        }
+
+        project.copy {
+            from(new File(ucrt64, "etc/fonts"))
+            into(new File(targetDir, "etc/fonts"))
+        }
+
+        project.copy {
+            from(new File(ucrt64, "lib/gdk-pixbuf-2.0/2.10.0/loaders"))
+            include(imageTypes)
+            into(new File(targetDir, "lib/gdk-pixbuf-2.0/2.10.0/loaders"))
+        }
+
+        project.copy {
+            from(new File(ucrt64, "share/glib-2.0/schemas"))
+            include(schemas)
+            into(new File(targetDir, "share/glib-2.0/schemas"))
+        }
+
+        project.copy {
+            from(new File(ucrt64, "share/icons"))
+            include(icons)
+            into(new File(targetDir, "share/icons"))
+        }
+    }
+}
+
 tasks.register('createWindowsAppImage', Exec) {
     group = 'release create'
     dependsOn("createJar")
 
     doFirst {
         delete "${buildDir}/build/windows"
+    }
+
+    def contentArgs = []
+    file("${projectDir}/config/windows/lib").listFiles()?.each { f ->
+        contentArgs.add('--app-content')
+        contentArgs.add(f.absolutePath)
     }
 
     executable = "${System.getProperty('java.home')}/bin/jpackage"
@@ -153,15 +239,16 @@ tasks.register('createWindowsAppImage', Exec) {
             '--main-jar', "${shadowJar.archiveFileName.get()}",
             '--main-class', "dev.maxbogomol.paw_paint.Main",
             '--dest', "${buildDir}/build/windows",
-            '--java-options', '--enable-native-access=ALL-UNNAMED'
-    ]
+            '--java-options', '--enable-native-access=ALL-UNNAMED',
+            '--java-options', '-Djava.library.path=$APPDIR/..'
+    ] + contentArgs
 }
 
 tasks.register('buildWindowsStandalone-x86_64', Zip) {
     group = 'release build'
     dependsOn("createWindowsAppImage")
 
-    from "${buildDir}/build/windows/PawPaint"
+    from "${buildDir}/build/windows/Paw Paint"
 
     destinationDirectory = file("${buildDir}/build/release")
     archiveFileName = "PawPaint-${app_version}-windows-x86_64-standalone.zip"
@@ -188,6 +275,8 @@ tasks.register('createWindowsInstaller', Exec) {
             '--main-class', "dev.maxbogomol.paw_paint.Main",
             '--dest', "${buildDir}/build/windows-installer",
             '--java-options', '--enable-native-access=ALL-UNNAMED',
+            '--java-options', '-Djava.library.path=$APPDIR/../lib/bin',
+            '--app-content', "${projectDir}/config/windows/lib",
             '--win-dir-chooser',
             '--win-menu',
             '--win-shortcut',
