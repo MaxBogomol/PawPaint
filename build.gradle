@@ -150,12 +150,13 @@ tasks.register('createWindowsLibs') {
                 "libgstplay-1.0-0.dll"
         ]
 
-        def imageTypes = [
-                "*gif*.dll",
-                "*ico*.dll",
-                "*jpeg*.dll",
-                "*png*.dll",
-                "*svg*.dll"
+        def imageLoaders = [
+                "loaders.cache",
+                "loaders/*gif*.dll",
+                "loaders/*ico*.dll",
+                "loaders/*jpeg*.dll",
+                "loaders/*png*.dll",
+                "loaders/*svg*.dll"
         ]
 
         def schemas = [
@@ -195,9 +196,9 @@ tasks.register('createWindowsLibs') {
         }
 
         project.copy {
-            from(new File(ucrt64, "lib/gdk-pixbuf-2.0/2.10.0/loaders"))
-            include(imageTypes)
-            into(new File(targetDir, "lib/gdk-pixbuf-2.0/2.10.0/loaders"))
+            from(new File(ucrt64, "lib/gdk-pixbuf-2.0/2.10.0"))
+            include(imageLoaders)
+            into(new File(targetDir, "lib/gdk-pixbuf-2.0/2.10.0"))
         }
 
         project.copy {
