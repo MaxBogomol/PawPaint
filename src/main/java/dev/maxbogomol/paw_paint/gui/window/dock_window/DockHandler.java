@@ -5,7 +5,6 @@ import dev.maxbogomol.paw_paint.gui.widget.ResizableBox;
 import dev.maxbogomol.paw_paint.gui.window.MainWindow;
 import dev.maxbogomol.paw_paint.gui.window.dock_window.dock_panel.IDockPanel;
 import org.gnome.gdk.DragAction;
-import org.gnome.glib.GLib;
 import org.gnome.gobject.Value;
 import org.gnome.gtk.*;
 
@@ -225,24 +224,22 @@ public class DockHandler {
     }
 
     private boolean onTabDrop(Value value, double x, double y, Widget targetWidget) {
-        if (value != null && value.getObject() instanceof DockTabButton tabButton) {
+        if (value != null && value.getObject() instanceof DockTabButton tabButton && !tabButton.isDropped()) {
             PositionType side = getSide(targetWidget, x, y);
             if (side != null) {
                 DockWindow dockWindow = tabButton.getDockWindow();
                 IDockPanel dockPanel = tabButton.getDockPanel();
                 if (dockPanel == null) return false;
-                if (dockWindow != null) {
-                    if (dockWindow.getMainWidgetBox().handle().equals(targetWidget.handle()) && dockWindow.getDockPanels().size() == 1) return false;
-                    if (!dockWindow.getDockPanels().contains(dockPanel)) return false;
+                if (dockWindow == null) return false;
+                if (dockWindow.getMainWidgetBox().handle().equals(targetWidget.handle()) && dockWindow.getDockPanels().size() == 1) return false;
+                if (!dockWindow.getDockPanels().contains(dockPanel)) return false;
 
-                    GLib.idleAdd(GLib.PRIORITY_DEFAULT, () -> {
-                        dockWindow.removeDockPanel(dockPanel);
-                        DockWindow newWindow = createDockWindow(targetWidget, side);
-                        newWindow.addDockPanel(dockPanel);
-                        return false;
-                    });
-                    return true;
-                }
+                dockWindow.removeDockPanel(dockPanel);
+                DockWindow newWindow = createDockWindow(targetWidget, side);
+                newWindow.addDockPanel(dockPanel);
+
+                tabButton.setDropped(true);
+                return true;
             }
         }
         return false;

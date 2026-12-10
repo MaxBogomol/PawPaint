@@ -519,8 +519,8 @@ public class DockWindow {
 
         dragSource.setContent(ContentProvider.forValue(valueSource));
         dragSource.setActions(DragAction.MOVE);
-        dragSource.onDragBegin((drag) -> onTabDragBegin(drag, dockPanel));
-        dragSource.onDragEnd((drag, success) -> onTabDragEnd(drag, success, dockPanel));
+        dragSource.onDragBegin((drag) -> onTabDragBegin(drag, dockPanel, tabButton));
+        dragSource.onDragEnd((drag, success) -> onTabDragEnd(drag, success, dockPanel, tabButton));
 
         tabButton.addController(dragSource);
     }
@@ -545,21 +545,27 @@ public class DockWindow {
         setActiveDockPanel(dockPanel);
     }
 
-    private void onTabDragBegin(Drag drag, IDockPanel dockPanel) {
+    private void onTabDragBegin(Drag drag, IDockPanel dockPanel, DockTabButton tabButton) {
         if (drag != null) {
             Button dragButton = Button.fromIconName(dockPanel.getIcon());
             DragIcon dragIcon = DragIcon.getForDrag(drag);
             dragIcon.setChild(dragButton);
+
+            tabButton.setDropped(false);
         }
     }
 
-    private void onTabDragEnd(Drag drag, boolean success, IDockPanel dockPanel) {
+    private void onTabDragEnd(Drag drag, boolean success, IDockPanel dockPanel, DockTabButton tabButton) {
         if (!success) {
-            if (dockPanels.size() > 1 || !isWindow) {
-                removeDockPanel(dockPanel);
+            if (!tabButton.isDropped()) {
+                if (dockPanels.size() > 1 || !isWindow) {
+                    removeDockPanel(dockPanel);
 
-                DockWindow newWindow = new DockWindow(this.mainWindow);
-                newWindow.addDockPanel(dockPanel);
+                    DockWindow newWindow = new DockWindow(this.mainWindow);
+                    newWindow.addDockPanel(dockPanel);
+
+                    tabButton.setDropped(true);
+                }
             }
 
             if (drag != null) {
@@ -569,7 +575,7 @@ public class DockWindow {
     }
 
     private boolean onTabDrop(Value value, double x, double y) {
-        if (value != null && value.getObject() instanceof DockTabButton tabButton) {
+        if (value != null && value.getObject() instanceof DockTabButton tabButton && !tabButton.isDropped()) {
             DockWindow dockWindow = tabButton.getDockWindow();
             IDockPanel dockPanel = tabButton.getDockPanel();
             int width = tabsBarBox.getWidth();
@@ -593,6 +599,8 @@ public class DockWindow {
                 dockWindow.removeDockPanel(dockPanel);
                 addDockPanel(dockPanel, index);
                 setActiveDockPanel(dockPanel);
+
+                tabButton.setDropped(true);
             }
             return true;
         }

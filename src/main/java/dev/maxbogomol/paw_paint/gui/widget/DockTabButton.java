@@ -13,6 +13,7 @@ public class DockTabButton extends Button {
 
     private DockWindow dockWindow;
     private IDockPanel dockPanel;
+    private boolean dropped = false;
 
     public DockTabButton(MemorySegment address) {
         super(address);
@@ -30,12 +31,20 @@ public class DockTabButton extends Button {
         this.dockPanel = dockPanel;
     }
 
+    public void setDropped(boolean dropped) {
+        this.dropped = dropped;
+    }
+
     public DockWindow getDockWindow() {
         return dockWindow;
     }
 
     public IDockPanel getDockPanel() {
         return dockPanel;
+    }
+
+    public boolean isDropped() {
+        return dropped;
     }
 
     public static Type getType() {
