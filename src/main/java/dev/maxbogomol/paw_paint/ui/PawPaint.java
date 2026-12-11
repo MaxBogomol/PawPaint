@@ -41,6 +41,7 @@ public class PawPaint {
         application.onStartup(() -> {
             appSettings.initDefault();
 
+            Languages.init();
             Languages.loadLanguage(appSettings.general.language);
 
             loadCssStyle();
