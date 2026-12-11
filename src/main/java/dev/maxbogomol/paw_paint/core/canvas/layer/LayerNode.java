@@ -1,6 +1,6 @@
 package dev.maxbogomol.paw_paint.core.canvas.layer;
 
-import dev.maxbogomol.paw_paint.PawPaint;
+import dev.maxbogomol.paw_paint.ui.PawPaint;
 import dev.maxbogomol.paw_paint.core.color.Color;
 import dev.maxbogomol.paw_paint.core.color.blend.BlendContext;
 import dev.maxbogomol.paw_paint.core.color.blend.BlendMode;
