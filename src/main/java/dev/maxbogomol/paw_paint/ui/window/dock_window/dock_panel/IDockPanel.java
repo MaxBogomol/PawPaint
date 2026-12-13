@@ -4,7 +4,6 @@ import org.gnome.gio.Menu;
 import org.gnome.gtk.Widget;
 
 public interface IDockPanel {
-
     default String getTitle() {
         return "Dock panel";
     }
